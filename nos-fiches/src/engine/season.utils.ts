@@ -2,11 +2,11 @@ import type { AisleFinder } from "@/engine/aisle.utils";
 import type { Recipe } from "@/engine/recipe.schema";
 import { normalize } from "@/engine/text.utils";
 
-// Season names are data keys: the aisles file and localStorage hold them written this way.
+// Season names are data keys: the aisles file and the saved data hold them written this way.
 export const SEASONS = ["Printemps", "Été", "Automne", "Hiver"] as const;
 export type SeasonName = typeof SEASONS[number];
 
-/** Season choices of the gallery. localStorage keeps the position in this list, so the order must not change. */
+/** Season choices of the gallery. The saved data keeps the position in this list, so the order must not change. */
 export const SEASON_FILTERS = ["multi", "all", ...SEASONS] as const;
 export type SeasonFilter = typeof SEASON_FILTERS[number];
 

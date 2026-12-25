@@ -43,7 +43,7 @@ Quelques mots qui reviennent :
    node --version
    ```
 
-   Tu dois voir un numéro qui commence par **v22** ou plus (par exemple `v22.12.0`). Si tu vois « command not found », ferme le Terminal, rouvre-le et réessaie.
+   Tu dois voir un numéro qui commence par **v22** ou plus (par exemple `v22.13.0`). Si tu vois « command not found », ferme le Terminal, rouvre-le et réessaie.
 
 #### Étape 3 : installer Git (une seule fois)
 
@@ -114,10 +114,11 @@ npm run dev
 
 ### Bon à savoir
 
-- **Tes mots sur les plats** (« Notre mot sur ce plat ») et les fiches que tu retires sont gardés **dans ton navigateur, sur cet ordinateur**. Ils ne vont pas sur le téléphone. Utilise toujours le même navigateur, et n'efface pas son historique « avec les données des sites », sinon ils disparaissent.
-- Ta note perso (les étoiles) et ton compteur « reproduite » sont gardés au même endroit.
-- Pour en faire une copie de secours : « Courses », puis « Param Magasin », puis « Sauvegarder les rayons et les notes ». Ça crée deux fichiers. Garde-les en dehors du dossier du site. Pour les reprendre, c'est au même endroit : « Charger… ».
-- La liste de courses et le nombre de personnes sont gardés de la même façon.
+- **Tout ce que tu fais dans le site est gardé sur cet ordinateur** : tes mots sur les plats, tes étoiles, « reproduite », les fiches retirées, tes rayons et la liste de courses. C'est dans un dossier à part, **nos-fiches-donnees**, dans ton dossier personnel. Tu peux changer de navigateur ou effacer ton historique : rien ne disparaît. **N'efface pas ce dossier.**
+- Le site en fait une copie chaque jour où tu t'en sers, dans **nos-fiches-donnees**, puis **sauvegardes**.
+- Pour en garder une copie ailleurs (clé USB) : ferme le site, puis copie le dossier **nos-fiches-donnees**. Tu peux aussi passer par « Courses », puis « Param Magasin », puis « Sauvegarder les rayons et les notes » : ça crée deux fichiers, à garder en dehors du dossier du site. Pour les reprendre, c'est au même endroit : « Charger… ».
+- Si le site affiche « Vos derniers changements ne sont pas encore enregistrés », c'est que le Terminal est fermé. Relance le site : il les enregistrera tout seul.
+- Au démarrage, le Terminal affiche une ligne avec « ExperimentalWarning: SQLite ». C'est normal.
 - Le site ne marche que sur cet ordinateur, et seulement quand le Terminal le fait tourner. Pour l'avoir aussi sur le téléphone, il faudrait le mettre en ligne : demande à François.
 - Si quelque chose bloque, copie le message affiché dans le Terminal et donne-le à Claude ou à François.
 
@@ -151,7 +152,7 @@ Avec lui, une étape à la fois, dans le dossier du site :
 6. `git branch papa-sauvegarde-decembre` : ses commits locaux restent accessibles sur cette branche.
 7. `git stash push --include-untracked -m "dossier de papa avant mise à jour"` : ses changements non commités sont rangés, pas supprimés.
 8. `git reset --hard origin/papamaman` : le dossier devient identique à GitHub.
-9. `npm run dev` : vérifie avec lui que le site s'ouvre avec 499 recettes et qu'il retrouve ses étoiles, ses compteurs et ses rayons. Ils sont dans le navigateur, pas dans le dossier, donc ils ne bougent pas s'il garde le même navigateur et la même adresse (`http://localhost:5173`). Sinon : « Param Magasin » → charger les deux fichiers de l'étape 2.
+9. `npm run dev` : vérifie avec lui que le site s'ouvre avec 499 recettes et qu'il retrouve ses étoiles, ses compteurs et ses rayons. Au premier lancement, l'app les reprend toute seule du navigateur et les met dans la base (voir « Où sont les données de papa »). Il faut pour ça le même navigateur que d'habitude et la même adresse (`http://localhost:5173`). Sinon : « Param Magasin » → charger les deux fichiers de l'étape 2.
 
 ### Comment bien travailler sur ce projet
 
@@ -159,7 +160,7 @@ Ce qui a coincé jusqu'ici, à ne pas refaire :
 
 - **Choisis un modèle capable.** Un modèle local de 3 ou 7 milliards de paramètres (qwen2.5, qwen2.5-coder) ne tient pas ce code en tête. Il invente des fichiers (`path/to/Recipe.js`) et des champs qui n'existent pas (`recipe.season`), et il rend du code qui ne compile pas. Utilise Claude Code (partie 1), ou Aider avec un modèle Claude via l'API Anthropic. Si papa tient à un modèle local, limite-le à de petites demandes très précises et vérifie tout.
 - **Lis avant d'écrire.** `nos-fiches/CLAUDE.md` contient les règles, quel que soit l'outil (Claude Code, Aider, AiderDesk). Avant de toucher un composant, lis-le en entier, ainsi que les composables qu'il utilise (`useNotes`, `useBasket`, `useAisles`, `useAppActor`).
-- **Une donnée gardée = un champ du schéma.** Ce que papa saisit (mot, étoiles, compteur) va dans `RecipeNote` (`src/core/notes/RecipeNote.ts`) et passe par `saveNote`. Ajoute chaque nouveau champ au schéma. Pas de deuxième clé localStorage pour la même chose : les étoiles et « reproduite » ont été enregistrées deux fois pendant un temps, et les deux listes ne disaient plus la même chose.
+- **Une donnée gardée = un champ du schéma.** Ce que papa saisit (mot, étoiles, compteur) va dans `RecipeNote` (`src/core/notes/RecipeNote.ts`) et passe par `saveNote`. Ajoute chaque nouveau champ au schéma. Pour le reste (réglage, liste), `useSavedSetting` dans `src/composables/useSavedData.ts`. Jamais `localStorage`, et pas deux endroits pour la même chose : les étoiles et « reproduite » ont été enregistrées deux fois pendant un temps, et les deux listes ne disaient plus la même chose.
 - **Une logique, un seul endroit.** Les calculs vont dans `src/engine/` (sans Vue) et ne sont jamais copiés d'un composant à l'autre. Exemple : la saison est calculée dans `engine/season.utils.ts`.
 - **Tous les textes dans `src/locales/fr.json`**, via `t()`. **Les couleurs du thème** (`text-muted`, `bg-surface`, `text-accent`…), jamais `text-black` ni `green-700` : sinon le texte disparaît en mode sombre.
 - **Ce qu'on clique reste un `<button>`**, pour le clavier et le lecteur d'écran.
@@ -180,7 +181,7 @@ Le fichier **`MEMOIRE.md`**, à la racine, est ta mémoire pour ce projet : ce q
 
 - https://github.com/francisaustere/hellofresh, **public**.
 - Branche `papamaman` : la version des parents (celle-ci). Branche `main` : le site personnel de François, sans les fichiers des parents. Ne pas fusionner `papamaman` dans `main`, ne pas pousser sur `main`.
-- À la racine, `package.json` est un workspace npm sur `nos-fiches/` : `npm run dev` installe (`predev`) puis lance le site avec `--open`. Node ≥ 22.12 (`.nvmrc`).
+- À la racine, `package.json` est un workspace npm sur `nos-fiches/` : `npm run dev` installe (`predev`) puis lance le site avec `--open`. Node ≥ 22.13 (`.nvmrc`).
 
 ### Ce qui est fait
 
@@ -205,9 +206,18 @@ Le fichier **`MEMOIRE.md`**, à la racine, est ta mémoire pour ce projet : ce q
 - **Uniquement les recettes des parents** : vérifié le 25 décembre 2026 avec les historiques des deux comptes HelloFresh. Les 480 recettes d'origine ont toutes été livrées aux parents ; les 15 autres ont été importées par papa. Le site personnel de François (`site/`, `recipes.txt`, `manual/`) a été retiré de cette branche, il reste sur `main`. Ne pas le remettre ici. **Exception choisie par François** : 4 recettes à lui, bonnes pour le cœur à un petit remplacement près, ajoutées avec 0 commande (saumon en papillote & pistou, salade de grenailles & poulet grillé, wraps aux falafels, rigatoni au pesto verde).
 - Les données sont dans le dépôt : `nos-fiches/public/data.json` (499 recettes) et `nos-fiches/public/img/` (photos). Rien à télécharger d'autre.
 
+### Où sont les données de papa
+
+Un seul fichier SQLite, **hors du dépôt** (il est public) et hors du dossier du site (qui peut être remplacé) : `nos-fiches-donnees/nos-fiches.db`, dans le dossier personnel de l'utilisateur (`C:\Users\<nom>` sur Windows). La variable `NOS_FICHES_DATA_DIR` permet d'utiliser un autre dossier : **mets-la pour tes essais**, pour ne pas écrire dans les vraies notes de papa.
+
+- **Reprise des anciennes données** : à l'ouverture, l'app donne à la base ce que le navigateur est seul à avoir (notes, étoiles, rayons, liste de courses des versions d'avant). Pour une même note, la plus récente gagne. Rien n'est effacé du navigateur : ça reste comme copie de secours.
+- **Copies** : une par jour d'utilisation, faite avant le premier changement du jour, dans `nos-fiches-donnees/sauvegardes/` (les 30 dernières).
+- **Reprendre une copie** : arrêter le site, renommer `nos-fiches.db` (ne pas l'effacer), copier la sauvegarde voulue à sa place sous le nom `nos-fiches.db`, relancer.
+- **Si le site est coupé pendant que la page est ouverte**, les changements attendent dans le navigateur et partent dans la base à la prochaine ouverture.
+
 ### Choix faits, à respecter
 
-- **Pas de base de données.** Les recettes viennent du JSON, les notes restent dans le navigateur (localStorage, via `LocalNotesRepository`). C'est voulu. `nos-fiches/docs/database.md` n'est qu'un plan indicatif (Supabase, avec les pièges du plan gratuit) au cas où papa voudrait un jour le site sur tous ses appareils. Ne pas le lancer sans qu'on le demande.
+- **Les recettes viennent du JSON, ce que papa saisit va dans la base de l'ordinateur** (demandé par François le 25 décembre 2026, à la place du navigateur). Voir « Où sont les données de papa ». Le site n'est pas en ligne : ne pas lancer l'hébergement sans l'accord de François (`nos-fiches/docs/database.md`).
 - **Santé :** le site montre un badge cœur coloré et des remplacements d'ingrédients, **jamais de note chiffrée ni de quantité de sel**. Les conseils restent généraux et renvoient au médecin.
 - `nos-fiches/public/data.json` et `img/` sont générés par les scripts de `scripts/` puis copiés avec `npm run sync-data` (dans `nos-fiches/`) ; l'import y ajoute des recettes. Ne pas les modifier à la main.
 - **`scripts/build-parents.mjs` recrée `site-parents/data.json` et `img/` de zéro : le lancer tel quel effacerait les recettes importées par papa.** Les remettre ensuite (elles ont une photo dans `img/imports/`), ou les ajouter à `parents/recipes.txt` avant.
@@ -227,7 +237,8 @@ Le fichier **`MEMOIRE.md`**, à la racine, est ta mémoire pour ce projet : ce q
 
 ### Si quelque chose ne marche pas
 
-- `npm run dev` refuse de démarrer : vérifier `node --version` (22.12 ou plus).
+- `npm run dev` refuse de démarrer : vérifier `node --version` (22.13 ou plus ; avant, il manque la base de données intégrée, « No such built-in module: node:sqlite »).
 - Page blanche ou « Les fiches n'ont pas pu être chargées » : vérifier que `nos-fiches/public/data.json` existe (`git status`, `git pull`).
 - `git pull` refuse de marcher : voir « Remettre le dossier de papa d'aplomb ».
-- Les notes ont disparu : elles sont liées au navigateur. Vérifier que c'est le même navigateur, et que ses données n'ont pas été effacées.
+- « Les fiches n'ont pas pu être chargées » alors que `data.json` est là : la base ne s'ouvre pas. Le Terminal affiche la raison (ligne `[local-api] /api/load-data`). L'app préfère s'arrêter plutôt que d'afficher un site vide.
+- Les notes ont disparu : elles sont dans `nos-fiches-donnees`, pas dans le navigateur. Reprendre une copie comme expliqué dans « Où sont les données de papa ».

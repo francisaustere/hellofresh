@@ -5,7 +5,7 @@
         <h1 class="text-[clamp(28px,4vw,40px)] leading-tight font-extrabold">
           {{ t("gallery.title", { count: visible.length }) }}
         </h1>
-        <ImportForm v-if="hasDevServer" />
+        <ImportForm v-if="hasProjectTools" />
       </div>
       <p class="max-w-[62ch] text-muted">{{ t("gallery.intro") }}</p>
 
@@ -121,7 +121,7 @@ import { useAisles } from "@/composables/useAisles";
 import { useAppActor, useCatalog } from "@/composables/useAppActor";
 import { useGalleryPreferences } from "@/composables/useGalleryPreferences";
 import { useNotes } from "@/composables/useNotes";
-import { hasDevServer } from "@/core/devServer";
+import { hasProjectTools } from "@/core/projectTools";
 import type { Recipe } from "@/engine/recipe.schema";
 import { matchRecipe } from "@/engine/search.utils";
 import { matchesSeason } from "@/engine/season.utils";

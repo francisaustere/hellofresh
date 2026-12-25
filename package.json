@@ -8,7 +8,7 @@
     "nos-fiches"
   ],
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.13"
   },
   "scripts": {
     "predev": "npm install --no-audit --no-fund",

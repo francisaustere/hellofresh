@@ -6,7 +6,7 @@ Installation pas à pas et état du projet : voir [HANDOFF.md](HANDOFF.md).
 
 ## Lancer le site
 
-Il faut Node.js 22 ou plus récent (https://nodejs.org, version « LTS »).
+Il faut Node.js 22.13 ou plus récent (https://nodejs.org, version « LTS »).
 
 ```bash
 npm run dev
@@ -25,5 +25,5 @@ npm run dev
 
 - Le site est dans `nos-fiches/` (Vue 3 + TypeScript). Lire `nos-fiches/README.md` et `nos-fiches/CLAUDE.md`.
 - `npm run dev` à la racine installe ce qu'il faut puis lance le site.
-- Les notes (« Notre mot sur ce plat », fiches retirées) sont gardées dans le navigateur de cet ordinateur pour l'instant.
+- Ce que papa saisit (mots, étoiles, rayons, liste de courses) est dans une base SQLite sur l'ordinateur, hors du dépôt : dossier `nos-fiches-donnees`, voir HANDOFF.md.
 - Les recettes et photos sont déjà dans le dépôt (`nos-fiches/public/`), rien à télécharger d'autre.

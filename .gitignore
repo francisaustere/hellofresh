@@ -11,3 +11,6 @@ dist/
 # Sauvegardes faites par papa depuis le site (notes personnelles)
 recettes-notes-backup-*.json
 grand-frais-mapping-*.csv
+*.db
+*.db.tmp
+nos-fiches-donnees/

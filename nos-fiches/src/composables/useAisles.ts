@@ -1,12 +1,12 @@
 import { computed, type ComputedRef } from "vue";
-import { useLocalStorage } from "@vueuse/core";
+import { useSavedSetting } from "@/composables/useSavedData";
 import { aisleKey, createAisleFinder, listAisles, type Aisle, type AisleFinder, type AisleMap } from "@/engine/aisle.utils";
 import type { Recipe } from "@/engine/recipe.schema";
 import { recipeSeasons, type SeasonName } from "@/engine/season.utils";
 
-const aisles = useLocalStorage<AisleMap>("store-mapping", {});
+const aisles = useSavedSetting<AisleMap>("store-mapping", {});
 // Aisles chosen one by one in earlier versions; new choices go straight to `aisles`
-const customTypes = useLocalStorage<Record<string, string>>("ingredient-custom-types", {});
+const customTypes = useSavedSetting<Record<string, string>>("ingredient-custom-types", {});
 
 const allAisles = computed<AisleMap>(() => {
   const known = Object.values(aisles.value);

@@ -19,7 +19,7 @@
       class="Btn Btn--ghost justify-center"
       @click="save">{{ t("store.save") }}</button>
     <div
-      v-if="hasDevServer"
+      v-if="hasProjectTools"
       class="grid gap-1.5">
       <button
         type="button"
@@ -43,7 +43,7 @@ import ModalDialog from "@/components/ui/ModalDialog.vue";
 import { useAisles } from "@/composables/useAisles";
 import { useNotes } from "@/composables/useNotes";
 import { useToast } from "@/composables/useToast";
-import { hasDevServer, syncData } from "@/core/devServer";
+import { hasProjectTools, syncData } from "@/core/projectTools";
 import { formatBackup, parseBackup } from "@/core/notes/notesBackup";
 import { formatAisles, parseAisles } from "@/engine/aisle.utils";
 import { fileStamp, readTextFile, saveFile } from "@/utils/file.utils";

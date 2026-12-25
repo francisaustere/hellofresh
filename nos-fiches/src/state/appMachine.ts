@@ -1,4 +1,5 @@
 import { assign, fromPromise, setup } from "xstate";
+import { loadSavedData } from "@/composables/useSavedData";
 import RecipeCatalog from "@/engine/RecipeCatalog";
 import { RecipeDataSchema } from "@/engine/recipe.schema";
 
@@ -30,6 +31,12 @@ async function loadCatalog(): Promise<RecipeCatalog> {
   return new RecipeCatalog(parsed);
 }
 
+/** Nothing shows before the parents' saved data is there: an empty app would look like lost notes. */
+async function loadApp(): Promise<RecipeCatalog> {
+  const [catalog] = await Promise.all([loadCatalog(), loadSavedData()]);
+  return catalog;
+}
+
 /**
 - Application flow. Two parallel regions once data is ready:
 - - view: the gallery, or one recipe (read, or cooked step by step)
@@ -41,7 +48,7 @@ export const appMachine = setup({
     events: {} as AppEvent,
   },
   actors: {
-    loadCatalog: fromPromise(loadCatalog),
+    loadApp: fromPromise(loadApp),
   },
   guards: {
     isKnownRecipe: ({ context, event }) => event.type === "OPEN_RECIPE" && !!context.catalog?.has(event.id),
@@ -68,14 +75,14 @@ export const appMachine = setup({
   states: {
     loading: {
       invoke: {
-        src: "loadCatalog",
+        src: "loadApp",
         onDone: {
           target: "ready",
           actions: assign({ catalog: ({ event }) => event.output }),
         },
         onError: {
           target: "failed",
-          actions: ({ event }) => console.error("[appMachine] data failed to load", event.error),
+          actions: ({ event }) => console.error("[appMachine] app failed to load", event.error),
         },
       },
     },

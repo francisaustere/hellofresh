@@ -23,7 +23,7 @@ npm run sync-data    # copy ../site-parents/data.json and img/ into public/
 
 `public/data.json` and `public/img/` are generated, never edited by hand (the recipe import adds to them). To refresh them after new deliveries, run the chain in the parent folder (`../scripts/prefetch.mjs`, `build-data.mjs`, `build-parents.mjs`), then `npm run sync-data`. `build-parents.mjs` rebuilds everything from scratch and drops imported recipes: put them back afterwards (see `../HANDOFF.md`).
 
-Notes (comment, hidden recipe, personal `stars`, `cooked` count) go through `NotesRepository`; today they stay in the browser. That is the intended setup; [docs/database.md](docs/database.md) only describes how to go online later (shared notes on every device), if ever wanted.
+What the parents save (notes, store aisles, shopping list, gallery preferences) is in one SQLite file outside the project, `~/nos-fiches-donnees/nos-fiches.db`, written by the program that runs the app (Node's built-in `node:sqlite`, Node 22.13 or later). Set `NOS_FICHES_DATA_DIR` to use another folder. See [docs/database.md](docs/database.md).
 
 ## Layout
 
@@ -32,9 +32,11 @@ src/
   App.vue, main.ts, main.css, i18n.ts
   state/appMachine.ts        flow: loading → ready { view: gallery | recipe.reading | recipe.cooking, sheet: closed | open }
   engine/                    pure logic: data schema, search, quantities, shopping list, aisles file, seasons, sorting, frequency stars, RecipeCatalog (related recipes)
-  core/notes/                NotesRepository contract, LocalNotesRepository, JSON backup
-  core/devServer.ts          recipe import and data copy, answered by scripts/dev-api.mjs (dev only)
-  composables/               useAppActor, useNotes, useBasket, useAisles, useGalleryPreferences, useShoppingText, useSeasonLabel, useHashRoute, useToast, useGSAP
+  core/saved/                SavedDataStore (loads and saves through the local program), takeover of the old browser data
+  core/notes/                what a note holds, JSON backup
+  core/localServer.ts        requests to the local program, answered by scripts/local-api.mjs
+  core/projectTools.ts       recipe import and data copy (`npm run dev` only)
+  composables/               useAppActor, useSavedData, useNotes, useBasket, useAisles, useGalleryPreferences, useShoppingText, useSeasonLabel, useHashRoute, useToast, useGSAP
   components/views/          GalleryView, RecipeView
   components/gallery/        recipe card, import form
   components/recipe/         heart panel, note, ingredients, steps, related
@@ -47,4 +49,4 @@ URLs: `#r-<recipe id>` opens a recipe, so links can be shared and the back butto
 
 ## Deploy
 
-Static site: any static host (Cloudflare Pages, Netlify, Vercel) serving `dist/`. `index.html` carries `noindex`; keep the URL private.
+Not online today. The built app (`dist/`) needs something that answers `/api/load-data` and `/api/save-data`: `npm run preview` does on this computer; a host would need its own version of them (see docs/database.md). `index.html` carries `noindex`; keep the URL private.

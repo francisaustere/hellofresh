@@ -8,11 +8,9 @@
       v-model="draft"
       class="NotePanel__Field min-h-16 w-full resize-y rounded-[10px] border-[1.5px] border-line bg-surface px-2.5 py-2 text-[15px]"
       :placeholder="t('note.placeholder')"
-      @focus="isEditing = true"
-      @blur="onBlur"></textarea>
-    <span class="text-[13px] text-muted">
-      {{ isShared ? t("note.shared") : t("note.localOnly") }}
-    </span>
+      @input="onInput"
+      @blur="save"></textarea>
+    <span class="text-[13px] text-muted">{{ isSaved ? t("note.saved") : t("note.notSaved") }}</span>
     <button
       type="button"
       class="justify-self-start py-1 text-sm text-muted underline"
@@ -35,32 +33,31 @@ const props = defineProps<{ recipeId: string }>();
 const emit = defineEmits<{ hide: [] }>();
 
 const { t } = useI18n();
-const { noteOf, saveNote, isShared } = useNotes();
+const { noteOf, saveNote, isSaved } = useNotes();
 
 const fieldId = computed(() => `note-${props.recipeId}`);
 const savedComment = computed(() => noteOf(props.recipeId).comment ?? "");
 const draft = ref(savedComment.value);
-const isEditing = ref(false);
+// Typed here and not saved yet
+const isEdited = ref(false);
 
-// Follow changes from another device, unless the field is being edited here.
+// Follow changes from another tab, unless something was typed here. Our own save comes back trimmed: the space being typed stays.
 watch(savedComment, (comment) => {
-  if (!isEditing.value) draft.value = comment;
+  if (!isEdited.value && comment !== draft.value.trim()) draft.value = comment;
 });
 
 const saveLater = useDebounceFn(save, SAVE_DELAY_MS);
 
-watch(draft, () => {
-  if (isEditing.value) void saveLater();
-});
-
-function save(): void {
-  const comment = draft.value.trim();
-  if (comment !== savedComment.value) saveNote(props.recipeId, { comment });
+function onInput(): void {
+  isEdited.value = true;
+  void saveLater();
 }
 
-function onBlur(): void {
-  isEditing.value = false;
-  save();
+function save(): void {
+  if (!isEdited.value) return;
+  isEdited.value = false;
+  const comment = draft.value.trim();
+  if (comment !== savedComment.value) saveNote(props.recipeId, { comment });
 }
 
 onBeforeUnmount(save);

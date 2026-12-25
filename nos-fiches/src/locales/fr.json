@@ -1,7 +1,7 @@
 {
   "app": {
     "loading": "Chargement des fiches…",
-    "failed": "Les fiches n'ont pas pu être chargées. Rechargez la page."
+    "failed": "Les fiches n'ont pas pu être chargées. Fermez le Terminal, relancez le site, puis rechargez cette page."
   },
   "header": {
     "brand": "Nos fiches",
@@ -68,15 +68,13 @@
   "note": {
     "label": "Notre mot sur ce plat",
     "placeholder": "Pour la prochaine fois : moitié moins de sauce soja, plus de citron…",
-    "shared": "Enregistré, et visible sur le téléphone comme sur l'ordinateur.",
-    "localOnly": "Enregistré sur cet appareil seulement.",
+    "saved": "Enregistré sur cet ordinateur.",
+    "notSaved": "Pas encore enregistré : le Terminal du site est fermé.",
     "hide": "Retirer cette fiche de nos recettes",
     "hidden": "Fiche retirée."
   },
-  "notes": {
-    "slow": "Vos mots ne sont pas encore chargés. Vérifiez la connexion.",
-    "unavailable": "Vos mots ne peuvent pas être chargés pour le moment.",
-    "saveFailed": "La note n'a pas pu être enregistrée."
+  "saved": {
+    "failed": "Vos derniers changements ne sont pas encore enregistrés. Vérifiez que le Terminal du site est ouvert."
   },
   "recipe": {
     "back": "← Toutes les fiches",
@@ -230,7 +228,7 @@
     "ported": "Recettes mises à jour, rayons et notes sauvegardés.",
     "portFailed": "Mise à jour impossible : {reason}"
   },
-  "devServer": {
+  "localServer": {
     "noAnswer": "le programme du site ne répond pas. Fermez-le et relancez-le, puis réessayez."
   }
 }

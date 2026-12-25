@@ -1,16 +1,16 @@
 import { computed, type ComputedRef, type Ref } from "vue";
-import { useLocalStorage } from "@vueuse/core";
 import { useSelector } from "@xstate/vue";
 import { useAppActor } from "@/composables/useAppActor";
+import { useSavedSetting } from "@/composables/useSavedData";
 import { DEFAULT_SERVINGS, resolveServings } from "@/engine/quantity.utils";
 import type { Recipe } from "@/engine/recipe.schema";
 import { buildShoppingList, lineKeys } from "@/engine/shopping.utils";
 
-const cart = useLocalStorage<string[]>("cart", []);
-const cartServings = useLocalStorage<Record<string, number>>("cartServings", {});
+const cart = useSavedSetting<string[]>("cart", []);
+const cartServings = useSavedSetting<Record<string, number>>("cartServings", {});
 // Per shopping line: ticked, and quantity changed with − / +
-const checked = useLocalStorage<Record<string, boolean>>("checked", {});
-const adjustments = useLocalStorage<Record<string, number>>("ingredientAdjustments", {});
+const checked = useSavedSetting<Record<string, boolean>>("checked", {});
+const adjustments = useSavedSetting<Record<string, number>>("ingredientAdjustments", {});
 
 function pick<T>(record: Record<string, T>, keep: (key: string) => boolean): Record<string, T> {
   return Object.fromEntries(Object.entries(record).filter(([key]) => keep(key)));

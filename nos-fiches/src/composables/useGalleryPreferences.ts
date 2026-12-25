@@ -1,10 +1,10 @@
 import { computed, type ComputedRef } from "vue";
-import { useLocalStorage } from "@vueuse/core";
+import { useSavedSetting } from "@/composables/useSavedData";
 import { currentSeason, SEASON_FILTERS, type SeasonFilter } from "@/engine/season.utils";
 import { SORTS, toSortKey, type SortKey } from "@/engine/sort.utils";
 
-const seasonIndex = useLocalStorage<number>("seasonIndex", -1);
-const storedSort = useLocalStorage<string>("gallery-sort-criteria", "frequency");
+const seasonIndex = useSavedSetting<number>("seasonIndex", -1);
+const storedSort = useSavedSetting<string>("gallery-sort-criteria", "frequency");
 
 const season = computed<SeasonFilter>(() => SEASON_FILTERS[seasonIndex.value] ?? currentSeason());
 const sort = computed<SortKey>(() => toSortKey(storedSort.value));
@@ -21,7 +21,7 @@ export type UseGalleryPreferencesReturn = {
   cycleSort: () => void,
 };
 
-/** Season and order of the gallery, kept in this browser. */
+/** Season and order of the gallery, saved from one visit to the next. */
 export function useGalleryPreferences(): UseGalleryPreferencesReturn {
   const setSeason = (filter: SeasonFilter): void => {
     seasonIndex.value = SEASON_FILTERS.indexOf(filter);

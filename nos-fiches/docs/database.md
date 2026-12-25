@@ -1,64 +1,38 @@
-# Database: recipe notes
+# What the parents save
 
-Status (2026-11-02): **indicative only, not planned.** Decision: the site stays local. Recipes come from `public/data.json`, notes stay in the browser (`LocalNotesRepository`, localStorage). Don't build any of this unless François or his father asks to put the site online and share notes between devices.
+Status (2026-12-25): notes, stars, "reproduite" counts, store aisles, shopping list and gallery preferences are in one SQLite file on the computer that runs the app. Recipes and photos stay static (`public/data.json`, `public/img/`). The app is not online.
 
-This document is the plan for that day: going online so the same notes show on the computer and the phone. That needs both a hosted database (below) and a hosted site (Netlify or Cloudflare Pages, static build of `nos-fiches/`); a database alone does not help while the site only runs with `npm run dev` on one computer.
+## How it works today
 
-Moving later loses nothing: the localStorage notes of that browser can be imported like the artifact notes (see "Migrating the existing notes").
+| Part | Role |
+|---|---|
+| `scripts/database.mjs` | Opens `~/nos-fiches-donnees/nos-fiches.db` (`NOS_FICHES_DATA_DIR` for another folder), reads and writes it, makes one copy per day in `sauvegardes/` and keeps the last 30. |
+| `scripts/local-api.mjs` | Answers `POST /api/load-data` and `POST /api/save-data`, in `npm run dev` and `npm run preview`. Only accepts requests from the app itself. |
+| `src/core/saved/SavedDataStore.ts` | Loads everything at startup, shows changes at once and sends them in the background. Changes wait in the browser until the database has them. |
+| `src/core/saved/browserData.ts` | Takes over what earlier versions kept in localStorage. Reads the old keys, never deletes them. |
+| `src/composables/useSavedData.ts` | `useSavedSetting(name, fallback)` and the notes, for the other composables. |
 
-## What needs storing
+Two tables, both holding JSON: `notes (recipe_id, note)`, where `note` is a `RecipeNote`, and `settings (name, setting)`, where `setting` is `{ value, updatedAt }`. The names are the former localStorage keys: `store-mapping`, `ingredient-custom-types`, `cart`, `cartServings`, `checked`, `ingredientAdjustments`, `seasonIndex`, `gallery-sort-criteria`.
 
-| Data | Where today | Where it should live | Why |
-|---|---|---|---|
-| Recipes, photos, heart badges | `public/data.json`, `public/img/` (static, rebuilt by `../scripts/build-parents.mjs`) | Stay static | Read-only, regenerated in batch, 44 MB of sprites. A CDN serves it better than a database. |
-| Notes per recipe: `comment`, `hidden`, `stars` (personal stars), `cooked` (times cooked at home) | `localStorage["notes"]` | **Shared database** | The parents write a note on the computer and read it on the phone in the kitchen. The artifact version already behaved this way. |
-| Basket, ticked shopping lines, servings | `localStorage` (`cart`, `checked`, `servings`) | Stay per device | Same as the artifact. Optional later: share the basket too (one more table, same pattern). |
+- The app waits for this data before showing anything, and stops with a message if it cannot be read: an empty app would look like lost notes.
+- `save-data` saves the notes and settings it is given and leaves the others alone. A change older than what is stored (`updatedAt`) is ignored.
+- Other tabs pick up changes at once, another browser when it gets the focus.
 
-The contract is `src/core/notes/NotesRepository.ts`: `subscribe(onChange, onError)` pushes the full map now and on every change, `save(recipeId, note)` replaces one note. `useNotes` handles optimistic updates and one write at a time per recipe, so a backend only has to implement those two methods.
+## Going online later
 
-## Recommended backend: Supabase
+Only if François asks. The goal would be the same notes on the computer and the phone.
 
-Postgres with row-level security, a realtime channel for `subscribe`, email magic-link auth, a free tier and an EU region (Frankfurt). Firebase Firestore would also fit (its `onSnapshot` is what the artifact used), but Supabase keeps the data in plain SQL and is easier to export.
+The client does not change: a host has to serve `dist/` and answer the same two routes. Recommended: Cloudflare Pages with a Worker and D1, whose databases are SQLite too, so the two tables can be copied as they are. Check the current prices and limits first. François creates the accounts himself.
 
-Cost (check supabase.com/pricing, it changes): the free plan is far above what two people need (500 MB database, tens of thousands of users). **Free projects pause after about a week without activity**; the notes then fail to load until someone restores the project in the dashboard. Prevent it with a scheduled GitHub Actions workflow that queries the database every few days, or pick Firebase Firestore, whose free plan does not pause. The paid plan (about 25 $/month) is not worth it here.
+What it would add:
 
-Supabase can also run locally (`supabase start`, needs Docker) for development, but that does not share notes between devices, so it is not an option for the parents themselves.
+1. **Sign-in.** The local version relies on running on the parents' own computer. Online, both routes must refuse anyone else (Cloudflare Access with the parents' e-mail addresses is the simplest).
+2. **Two devices at once.** A phone in the kitchen and a computer may change the shopping list at the same time: `cart` and `checked` are saved whole, so one would replace the other. Save them line by line, or decide it is acceptable.
+3. **Recipe import and "Portage App"** write files in the project: they stay on the computer.
 
-Schema: `supabase/migrations/0001_recipe_notes.sql`.
-
-- `households`: one row, "Parents".
-- `household_members`: the parents' auth users (and François's if he wants access).
-- `recipe_notes`: primary key `(household_id, recipe_id)`, mirrors `RecipeNote`.
-- RLS: a user reads and writes only the notes of a household they belong to. No delete policy: hiding a recipe is `hidden = true`, never a delete.
-
-### Sign-in for the parents
-
-Magic link by email, once per device; Supabase keeps the session (refresh token) so they don't sign in again. No password to remember. Don't open public sign-ups: create the two users in the Supabase dashboard (Authentication → Add user) and insert their `household_members` rows by hand. Turn off "Allow new users to sign up".
-
-Show a simple sign-in screen when there is no session (one email field, "Recevoir le lien"), all copy through `src/locales/fr.json`.
-
-## Implementation steps
-
-1. `npm i @supabase/supabase-js`.
-2. `src/core/notes/SupabaseNotesRepository.ts` implementing `NotesRepository`, `isShared = true`:
-   - `subscribe`: `select recipe_id, comment, hidden, stars, cooked, updated_at` for the household, call `onChange(map)`, then `channel("recipe_notes").on("postgres_changes", { event: "*", schema: "public", table: "recipe_notes", filter: "household_id=eq.<id>" }, …)` and re-emit the merged map. Return a function that removes the channel.
-   - `save`: `upsert({ household_id, recipe_id, comment, hidden, stars, cooked, updated_at }, { onConflict: "household_id,recipe_id" })`; throw on error so `useNotes` shows its toast.
-   - Map `updated_at` ↔ `updatedAt` (camelCase in the app, snake_case in SQL).
-   - Validate rows with `RecipeNoteSchema` (zod) like the local repository does.
-3. Household id: read it once after sign-in from `household_members` (`select household_id … limit 1`).
-4. `createNotesRepository()`: return `SupabaseNotesRepository` when `VITE_NOTES_BACKEND=supabase` and a session exists. Env vars in `.env.example`; the anon key is public by design, RLS does the protection.
-5. Auth flow: a small XState branch before `ready` (`signing_in` → `ready`) or a `useAuth` composable; keep `appMachine` the source of the flow.
-6. Run `npm run type-check`, `npm run lint`, and test with two browsers (note written in one appears in the other within a second).
-
-## Migrating the existing notes
-
-The parents already wrote notes in the artifact "Nos fiches HelloFresh" (`https://claude.ai/artifact/2AQehHQqi46F5xc4v4EzSA`, artifact database collection `notes`, one document per recipe id: `{ comment?, hidden?, rating?, updatedAt }`).
-
-1. Export: from Claude Code, `ArtifactData` → `list` on that URL, collection `notes`. Save as `notes-export.json` outside the repo (it is personal data, don't commit it).
-2. Import: a one-off `scripts/import-artifact-notes.mjs` that upserts each document into `recipe_notes` with the service-role key (local env only, never in the client).
-3. Check in the site that the "Fiches retirées" list and the comments match the artifact, then tell François so the parents switch to the new URL.
+`supabase/migrations/0001_recipe_notes.sql` is an earlier plan (Postgres, notes only). It is not used. Supabase's free projects pause after about a week without activity.
 
 ## Constraints to keep
 
 - Never show a health score or number; the heart badge and swaps only (see CLAUDE.md).
-- Notes are personal data: EU region, no analytics on their content, `noindex` stays in `index.html`.
+- Notes are personal data: EU region, no analytics on their content, `noindex` stays in `index.html`. The file and its copies never go into the repository, which is public.
