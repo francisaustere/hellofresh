@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { post } from "@/core/localServer";
+import { post } from "@/core/server";
 
 /** Importing and syncing write files in the project: only `npm run dev` can do it, not a built version of the app. */
 export const hasProjectTools = import.meta.env.DEV;

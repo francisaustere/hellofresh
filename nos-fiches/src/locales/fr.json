@@ -1,7 +1,8 @@
 {
   "app": {
     "loading": "Chargement des fiches…",
-    "failed": "Les fiches n'ont pas pu être chargées. Fermez le Terminal, relancez le site, puis rechargez cette page."
+    "failed": "Les fiches n'ont pas pu être chargées. Fermez le Terminal, relancez le site, puis rechargez cette page.",
+    "failedOnline": "Les fiches n'ont pas pu être chargées. Vérifiez la connexion Internet, puis rechargez cette page."
   },
   "header": {
     "brand": "Nos fiches",
@@ -70,11 +71,30 @@
     "placeholder": "Pour la prochaine fois : moitié moins de sauce soja, plus de citron…",
     "saved": "Enregistré sur cet ordinateur.",
     "notSaved": "Pas encore enregistré : le Terminal du site est fermé.",
+    "savedOnline": "Enregistré, et visible sur tous vos appareils.",
+    "notSavedOnline": "Pas encore enregistré : pas de connexion Internet.",
     "hide": "Retirer cette fiche de nos recettes",
     "hidden": "Fiche retirée."
   },
   "saved": {
-    "failed": "Vos derniers changements ne sont pas encore enregistrés. Vérifiez que le Terminal du site est ouvert."
+    "failed": "Vos derniers changements ne sont pas encore enregistrés. Vérifiez que le Terminal du site est ouvert.",
+    "failedOnline": "Vos derniers changements ne sont pas encore enregistrés. Ils partiront dès que la connexion Internet revient."
+  },
+  "signIn": {
+    "intro": "Connectez-vous pour retrouver vos recettes, vos notes et votre liste de courses.",
+    "google": "Se connecter avec Google",
+    "linkIntro": "Bienvenue. Appuyez sur le bouton : cet appareil restera connecté.",
+    "link": "Se connecter",
+    "linkFailed": "Ce lien a déjà servi ou n'est plus valable. Demandez-en un nouveau à François.",
+    "outcome": {
+      "refusee": "Cette adresse Google n'est pas autorisée. Essayez avec une autre adresse, ou demandez à François.",
+      "echec": "La connexion n'a pas marché. Réessayez."
+    }
+  },
+  "account": {
+    "signedIn": "Connecté avec {email}",
+    "signOut": "Se déconnecter",
+    "signOutFailed": "La déconnexion n'a pas marché. Vérifiez la connexion Internet."
   },
   "recipe": {
     "back": "← Toutes les fiches",
@@ -228,7 +248,7 @@
     "ported": "Recettes mises à jour, rayons et notes sauvegardés.",
     "portFailed": "Mise à jour impossible : {reason}"
   },
-  "localServer": {
+  "server": {
     "noAnswer": "le programme du site ne répond pas. Fermez-le et relancez-le, puis réessayez."
   }
 }

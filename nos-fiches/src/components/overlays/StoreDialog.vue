@@ -33,6 +33,15 @@
       type="button"
       class="justify-self-center py-1.5 text-sm text-muted underline"
       @click="reset">{{ t("store.reset") }}</button>
+    <div
+      v-if="account"
+      class="grid justify-items-center gap-1 border-t border-line pt-4 text-sm text-muted">
+      <p>{{ t("account.signedIn", { email: account.email }) }}</p>
+      <button
+        type="button"
+        class="py-1.5 underline"
+        @click="leave">{{ t("account.signOut") }}</button>
+    </div>
   </ModalDialog>
 </template>
 
@@ -42,7 +51,9 @@ import { useI18n } from "vue-i18n";
 import ModalDialog from "@/components/ui/ModalDialog.vue";
 import { useAisles } from "@/composables/useAisles";
 import { useNotes } from "@/composables/useNotes";
+import { useAccount } from "@/composables/useSavedData";
 import { useToast } from "@/composables/useToast";
+import { signOut } from "@/core/account";
 import { hasProjectTools, syncData } from "@/core/projectTools";
 import { formatBackup, parseBackup } from "@/core/notes/notesBackup";
 import { formatAisles, parseAisles } from "@/engine/aisle.utils";
@@ -56,6 +67,7 @@ const { t } = useI18n();
 const { showToast } = useToast();
 const { aisles, hasAisles, replaceAisles } = useAisles();
 const { notes, importNotes } = useNotes();
+const account = useAccount();
 
 const isPorting = ref(false);
 
@@ -125,6 +137,15 @@ async function port(): Promise<void> {
     showToast(t("store.portFailed", { reason: error instanceof Error ? error.message : String(error) }));
   } finally {
     isPorting.value = false;
+  }
+}
+
+async function leave(): Promise<void> {
+  try {
+    await signOut();
+  } catch (error) {
+    console.error("[StoreDialog] sign-out failed", error);
+    showToast(t("account.signOutFailed"));
   }
 }
 

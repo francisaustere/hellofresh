@@ -1,0 +1,26 @@
+{
+  "name": "nos-fiches-en-ligne",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "L'app en ligne (Cloudflare) : connexion Google et base partagée. Voir README.md",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "scripts": {
+    "build": "npm run build --prefix ../nos-fiches",
+    "dev": "npm run build && wrangler d1 migrations apply nos-fiches --local && wrangler dev",
+    "deploy": "npm run check && npm run build && wrangler d1 migrations apply nos-fiches --remote && wrangler deploy",
+    "compte": "node scripts/compte.mjs",
+    "type-check": "tsc --noEmit",
+    "test": "node --test test/*.test.mjs",
+    "check": "npm run type-check && npm test"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261223.1",
+    "esbuild": "^0.28.2",
+    "miniflare": "^5.20261217.1",
+    "typescript": "^6.0.3",
+    "wrangler": "^4.177.0"
+  }
+}

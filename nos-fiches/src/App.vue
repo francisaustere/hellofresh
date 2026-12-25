@@ -1,5 +1,5 @@
 <template>
-  <AppHeader />
+  <AppHeader v-if="!isSignedOut" />
 
   <main class="Wrap">
     <p
@@ -7,7 +7,8 @@
       class="py-12 text-muted">{{ t("app.loading") }}</p>
     <p
       v-else-if="hasFailed"
-      class="py-12 text-muted">{{ t("app.failed") }}</p>
+      class="py-12 text-muted">{{ hasProjectTools ? t("app.failed") : t("app.failedOnline") }}</p>
+    <SignInView v-else-if="isSignedOut" />
     <RecipeView
       v-else-if="recipe"
       :recipe="recipe" />
@@ -45,38 +46,32 @@
 </template>
 
 <script setup lang="ts">
-import { watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useSelector } from "@xstate/vue";
 import AppHeader from "@/components/AppHeader.vue";
 import GalleryView from "@/components/views/GalleryView.vue";
 import RecipeView from "@/components/views/RecipeView.vue";
+import SignInView from "@/components/views/SignInView.vue";
 import CookMode from "@/components/overlays/CookMode.vue";
 import ShoppingSheet from "@/components/overlays/ShoppingSheet.vue";
 import ToastMessage from "@/components/ui/ToastMessage.vue";
 import { useAppActor, useCurrentRecipe } from "@/composables/useAppActor";
 import { useGSAP } from "@/composables/useGSAP";
 import { useHashRoute } from "@/composables/useHashRoute";
-import { useBasket } from "@/composables/useBasket";
+import { hasProjectTools } from "@/core/projectTools";
 
 const { t } = useI18n();
 const app = useAppActor();
 const gsap = useGSAP();
-const { prune } = useBasket();
 useHashRoute();
 
 const isLoading = useSelector(app, (snapshot) => snapshot.matches("loading"));
 const hasFailed = useSelector(app, (snapshot) => snapshot.matches("failed"));
+const isSignedOut = useSelector(app, (snapshot) => snapshot.matches("signedOut"));
 const isReady = useSelector(app, (snapshot) => snapshot.matches("ready"));
 const isCooking = useSelector(app, (snapshot) => snapshot.matches({ ready: { view: { recipe: "cooking" } } }));
 const isSheetOpen = useSelector(app, (snapshot) => snapshot.matches({ ready: { sheet: "open" } }));
-const catalog = useSelector(app, (snapshot) => snapshot.context.catalog);
 const recipe = useCurrentRecipe();
-
-// Recipes removed from the data since the last visit leave the basket, with their ticks
-watch(catalog, (loaded) => {
-  if (loaded) prune();
-});
 
 function onFadeEnter(element: Element, done: () => void): void {
   gsap.fromTo(element, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, onComplete: done });

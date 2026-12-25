@@ -1,16 +1,17 @@
 import { computed, type ComputedRef, type Ref } from "vue";
 import { useSelector } from "@xstate/vue";
 import { useAppActor } from "@/composables/useAppActor";
-import { useSavedSetting } from "@/composables/useSavedData";
+import { useSavedRecord } from "@/composables/useSavedData";
 import { DEFAULT_SERVINGS, resolveServings } from "@/engine/quantity.utils";
 import type { Recipe } from "@/engine/recipe.schema";
 import { buildShoppingList, lineKeys } from "@/engine/shopping.utils";
 
-const cart = useSavedSetting<string[]>("cart", []);
-const cartServings = useSavedSetting<Record<string, number>>("cartServings", {});
+// When each recipe was added: the list keeps that order
+const cart = useSavedRecord<number>("cart");
+const cartServings = useSavedRecord<number>("cartServings");
 // Per shopping line: ticked, and quantity changed with − / +
-const checked = useSavedSetting<Record<string, boolean>>("checked", {});
-const adjustments = useSavedSetting<Record<string, number>>("ingredientAdjustments", {});
+const checked = useSavedRecord<boolean>("checked");
+const adjustments = useSavedRecord<number>("ingredientAdjustments");
 
 function pick<T>(record: Record<string, T>, keep: (key: string) => boolean): Record<string, T> {
   return Object.fromEntries(Object.entries(record).filter(([key]) => keep(key)));
@@ -29,16 +30,16 @@ export type UseBasketReturn = {
   clear: () => () => void,
   setChecked: (key: string, isChecked: boolean) => void,
   setAdjustment: (key: string, adjustment: number) => void,
-  /** Forgets recipes that left the data, and ticks of products no longer on the list. */
-  prune: () => void,
 };
 
 /** The recipes chosen for the next shopping, and the state of the list. */
 export function useBasket(): UseBasketReturn {
   const catalog = useSelector(useAppActor(), (snapshot) => snapshot.context.catalog);
-  const recipes = computed(() => cart.value.flatMap((id) => catalog.value?.get(id) ?? []));
+  const recipes = computed(() => Object.entries(cart.value)
+    .sort(([, addedAt], [, otherAddedAt]) => addedAt - otherAddedAt)
+    .flatMap(([id]) => catalog.value?.get(id) ?? []));
 
-  const isInBasket = (id: string): boolean => cart.value.includes(id);
+  const isInBasket = (id: string): boolean => id in cart.value;
   const servingsOf = (recipe: Recipe): number => resolveServings(recipe, cartServings.value[recipe.id] ?? DEFAULT_SERVINGS);
 
   // A change made with − / + was meant for the previous amount
@@ -60,34 +61,38 @@ export function useBasket(): UseBasketReturn {
   };
 
   const add = (recipe: Recipe, count: number): void => {
-    if (!isInBasket(recipe.id)) cart.value = [...cart.value, recipe.id];
+    if (!isInBasket(recipe.id)) cart.value = { ...cart.value, [recipe.id]: Date.now() };
     dropTicks(recipe);
     setServings(recipe, count);
   };
 
-  const prune = (): void => {
-    if (!catalog.value) return;
-    cart.value = recipes.value.map((recipe) => recipe.id);
-    cartServings.value = pick(cartServings.value, isInBasket);
+  const listKeys = (): string[] => {
     const { buy, pantry } = buildShoppingList(recipes.value, servingsOf);
-    const keys = new Set([...buy, ...pantry].map((line) => line.key));
-    checked.value = pick(checked.value, (key) => keys.has(key));
-    adjustments.value = pick(adjustments.value, (key) => keys.has(key));
+    return [...buy, ...pantry].map((line) => line.key);
   };
 
+  // Only touches what this recipe brought: the list may hold recipes this page does not know yet, added on another device
   const remove = (id: string): void => {
     const recipe = catalog.value?.get(id);
-    cart.value = cart.value.filter((cartId) => cartId !== id);
+    const before = listKeys();
+    cart.value = pick(cart.value, (cartId) => cartId !== id);
+    cartServings.value = pick(cartServings.value, (cartId) => cartId !== id);
+    const after = new Set(listKeys());
+    const gone = new Set(before.filter((key) => !after.has(key)));
+    checked.value = pick(checked.value, (key) => !gone.has(key));
+    adjustments.value = pick(adjustments.value, (key) => !gone.has(key));
     if (recipe) dropAdjustments(recipe);
-    prune();
   };
 
   const clear = (): (() => void) => {
     const previous = [cart.value, cartServings.value, checked.value, adjustments.value] as const;
-    cart.value = [];
-    prune();
+    [cart.value, cartServings.value, checked.value, adjustments.value] = [{}, {}, {}, {}];
+    // Puts back what was cleared, and keeps what was added since
     return () => {
-      [cart.value, cartServings.value, checked.value, adjustments.value] = previous;
+      cart.value = { ...cart.value, ...previous[0] };
+      cartServings.value = { ...cartServings.value, ...previous[1] };
+      checked.value = { ...checked.value, ...previous[2] };
+      adjustments.value = { ...adjustments.value, ...previous[3] };
     };
   };
 
@@ -108,6 +113,5 @@ export function useBasket(): UseBasketReturn {
       const rounded = Math.round(adjustment * 100) / 100;
       adjustments.value = { ...pick(adjustments.value, (other) => other !== key), ...(rounded && { [key]: rounded }) };
     },
-    prune,
   };
 }

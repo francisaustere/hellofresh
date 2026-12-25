@@ -25,4 +25,4 @@ Ce que l'agent qui aide papa doit savoir d'une session à l'autre. À lire au d�
 
 - Remettre le dossier de papa d'aplomb (HANDOFF.md, version de décembre) : à faire à sa prochaine session.
 - À la première ouverture chez papa : vérifier avec lui qu'il retrouve ses étoiles et ses rayons, et que le dossier `nos-fiches-donnees` existe.
-- À discuter avec François : mettre l'app en ligne.
+- Mise en ligne : la version avec connexion Google et base partagée est prête dans `en-ligne/`. C'est François qui la met en ligne. D'ici là, rien ne change pour papa.

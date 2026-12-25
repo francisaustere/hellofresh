@@ -1,0 +1,26 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nos-fiches",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // L'app construite est servie telle quelle ; seules les adresses /api/ passent par le programme
+  "assets": {
+    "directory": "../nos-fiches/dist",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "nos-fiches",
+      // Donné par « wrangler d1 create » (README, étape 2). Ce n'est pas un secret.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    // Donné par Google (README, étape 3). Ce n'est pas un secret. Le code secret, lui, ne va jamais ici.
+    "GOOGLE_CLIENT_ID": ""
+  }
+}

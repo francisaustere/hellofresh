@@ -217,7 +217,7 @@ Un seul fichier SQLite, **hors du dépôt** (il est public) et hors du dossier d
 
 ### Choix faits, à respecter
 
-- **Les recettes viennent du JSON, ce que papa saisit va dans la base de l'ordinateur** (demandé par François le 25 décembre 2026, à la place du navigateur). Voir « Où sont les données de papa ». Le site n'est pas en ligne : ne pas lancer l'hébergement sans l'accord de François (`nos-fiches/docs/database.md`).
+- **Les recettes viennent du JSON, ce que papa saisit va dans la base de l'ordinateur** (demandé par François le 25 décembre 2026, à la place du navigateur). Voir « Où sont les données de papa ». Le site n'est pas en ligne : la mise en ligne est préparée dans `en-ligne/`, c'est François qui s'en charge.
 - **Santé :** le site montre un badge cœur coloré et des remplacements d'ingrédients, **jamais de note chiffrée ni de quantité de sel**. Les conseils restent généraux et renvoient au médecin.
 - `nos-fiches/public/data.json` et `img/` sont générés par les scripts de `scripts/` puis copiés avec `npm run sync-data` (dans `nos-fiches/`) ; l'import y ajoute des recettes. Ne pas les modifier à la main.
 - **`scripts/build-parents.mjs` recrée `site-parents/data.json` et `img/` de zéro : le lancer tel quel effacerait les recettes importées par papa.** Les remettre ensuite (elles ont une photo dans `img/imports/`), ou les ajouter à `parents/recipes.txt` avant.
@@ -233,7 +233,7 @@ Un seul fichier SQLite, **hors du dépôt** (il est public) et hors du dossier d
 ### Ce qui reste possible (rien n'est en cours)
 
 - Mettre à jour les recettes après de nouvelles livraisons. C'est François qui le fait depuis son ordinateur, avec la chaîne `scripts/prefetch.mjs` → `build-data.mjs` → `build-parents.mjs`, puis `npm run sync-data`, puis un push sur `papamaman` (attention aux recettes importées, voir « Choix faits »). De ton côté : `git pull`. Si papa a importé des recettes entre-temps, `data.json` sera en conflit : fais-les d'abord envoyer à François.
-- Mettre le site en ligne pour l'avoir aussi sur le téléphone : suivre `nos-fiches/docs/database.md` (base Supabase + site sur Netlify ou Cloudflare Pages). Demander l'accord de François avant, car ça passe par ses comptes.
+- Mettre le site en ligne pour l'avoir aussi sur le téléphone : c'est prêt dans `en-ligne/` (connexion Google, base partagée), et c'est François qui le fait, avec ses comptes. Ne rien lancer dans ce dossier.
 
 ### Si quelque chose ne marche pas
 

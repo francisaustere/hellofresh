@@ -8,14 +8,20 @@ const STAR_OVERRIDES_KEY = "recipe-star-overrides";
 const COOKED_OVERRIDES_KEY = "recipe-cooked-overrides";
 // Set once stars and counts, first kept apart, were put into the notes
 const OVERRIDES_MERGED_KEY = "notes-overrides-merged";
-const JSON_SETTINGS = ["store-mapping", "ingredient-custom-types", "cart", "cartServings", "checked", "ingredientAdjustments", "seasonIndex"];
+const BASKET_SETTINGS = ["cart", "cartServings", "checked", "ingredientAdjustments"];
+const JSON_SETTINGS = ["store-mapping", "ingredient-custom-types", "seasonIndex", ...BASKET_SETTINGS];
 // Was saved as plain text
 const SORT_SETTING = "gallery-sort-criteria";
 // Season of the day, and order by frequency
 const DEFAULT_CHOICES: unknown[] = [-1, "frequency"];
 
-/** Changes the database has not received yet: the app was closed, or the program stopped, before the answer. */
+/** Changes the database has not received yet: the app was closed, or the connection lost, before the answer. */
 const UNSAVED_KEY = "unsaved";
+
+/** Kept apart for each space: someone else may sign in on this device before they are sent. */
+function unsavedKey(space?: string): string {
+  return space ? `${UNSAVED_KEY}:${space}` : UNSAVED_KEY;
+}
 
 function read(key: string): unknown {
   try {
@@ -56,30 +62,34 @@ export function findBrowserData(database: SavedData): SavedData {
   const notes = Object.entries(readNotes())
     .map(([id, note]) => [id, mergeNote(note, database.notes[id])] as const)
     .filter(([id, note]) => !hasSameFields(note, database.notes[id]));
+  const isKnown = (name: string): boolean =>
+    Object.keys(database.settings).some((known) => known === name || known.startsWith(`${name}/`));
+  // All or nothing: old ticks do not belong to a new list
+  const hasBasket = BASKET_SETTINGS.some(isKnown);
   const settings = [
     ...JSON_SETTINGS.map((name) => [name, { value: read(name) }] as const),
     [SORT_SETTING, { value: localStorage.getItem(SORT_SETTING) ?? undefined }] as const,
-  ].filter(([name, { value }]) => !isUnset(value) && !(name in database.settings));
+  ].filter(([name, { value }]) => !isUnset(value) && !isKnown(name) && !(hasBasket && BASKET_SETTINGS.includes(name)));
   return { notes: Object.fromEntries(notes), settings: Object.fromEntries(settings) };
 }
 
-export function readUnsaved(): SavedData {
-  return SavedDataSchema.catch(NO_DATA).parse(read(UNSAVED_KEY));
+export function readUnsaved(space?: string): SavedData {
+  return SavedDataSchema.catch(NO_DATA).parse(read(unsavedKey(space)));
 }
 
-export function holdUnsaved(changes: SavedData): void {
-  localStorage.setItem(UNSAVED_KEY, JSON.stringify(applyChanges(readUnsaved(), changes)));
+export function holdUnsaved(changes: SavedData, space?: string): void {
+  localStorage.setItem(unsavedKey(space), JSON.stringify(applyChanges(readUnsaved(space), changes)));
 }
 
 /** Forgets the changes the database now has. Another tab may still hold others, or more recent ones. */
-export function releaseUnsaved(sent: SavedData): void {
-  const held = readUnsaved();
+export function releaseUnsaved(sent: SavedData, space?: string): void {
+  const held = readUnsaved(space);
   const isWaiting = (kind: keyof SavedData) => ([key, { updatedAt }]: [string, { updatedAt?: string }]): boolean =>
     updatedAt !== sent[kind][key]?.updatedAt;
   const waiting: SavedData = {
     notes: Object.fromEntries(Object.entries(held.notes).filter(isWaiting("notes"))),
     settings: Object.fromEntries(Object.entries(held.settings).filter(isWaiting("settings"))),
   };
-  if (isEmpty(waiting)) localStorage.removeItem(UNSAVED_KEY);
-  else localStorage.setItem(UNSAVED_KEY, JSON.stringify(waiting));
+  if (isEmpty(waiting)) localStorage.removeItem(unsavedKey(space));
+  else localStorage.setItem(unsavedKey(space), JSON.stringify(waiting));
 }

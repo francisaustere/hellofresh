@@ -10,7 +10,7 @@
       :placeholder="t('note.placeholder')"
       @input="onInput"
       @blur="save"></textarea>
-    <span class="text-[13px] text-muted">{{ isSaved ? t("note.saved") : t("note.notSaved") }}</span>
+    <span class="text-[13px] text-muted">{{ savedText }}</span>
     <button
       type="button"
       class="justify-self-start py-1 text-sm text-muted underline"
@@ -25,6 +25,7 @@ import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useDebounceFn } from "@vueuse/core";
 import { useNotes } from "@/composables/useNotes";
+import { useAccount } from "@/composables/useSavedData";
 
 // Saved after a pause in typing, on blur, and when leaving the recipe.
 const SAVE_DELAY_MS = 800;
@@ -34,8 +35,13 @@ const emit = defineEmits<{ hide: [] }>();
 
 const { t } = useI18n();
 const { noteOf, saveNote, isSaved } = useNotes();
+const account = useAccount();
 
 const fieldId = computed(() => `note-${props.recipeId}`);
+const savedText = computed(() => {
+  if (account.value) return isSaved.value ? t("note.savedOnline") : t("note.notSavedOnline");
+  return isSaved.value ? t("note.saved") : t("note.notSaved");
+});
 const savedComment = computed(() => noteOf(props.recipeId).comment ?? "");
 const draft = ref(savedComment.value);
 // Typed here and not saved yet

@@ -1,5 +1,6 @@
 import { assign, fromPromise, setup } from "xstate";
 import { loadSavedData } from "@/composables/useSavedData";
+import { SignInNeededError } from "@/core/server";
 import RecipeCatalog from "@/engine/RecipeCatalog";
 import { RecipeDataSchema } from "@/engine/recipe.schema";
 
@@ -51,6 +52,7 @@ export const appMachine = setup({
     loadApp: fromPromise(loadApp),
   },
   guards: {
+    isSignedOut: ({ event }) => "error" in event && event.error instanceof SignInNeededError,
     isKnownRecipe: ({ context, event }) => event.type === "OPEN_RECIPE" && !!context.catalog?.has(event.id),
   },
   actions: {
@@ -80,12 +82,17 @@ export const appMachine = setup({
           target: "ready",
           actions: assign({ catalog: ({ event }) => event.output }),
         },
-        onError: {
-          target: "failed",
-          actions: ({ event }) => console.error("[appMachine] app failed to load", event.error),
-        },
+        onError: [
+          { guard: "isSignedOut", target: "signedOut" },
+          {
+            target: "failed",
+            actions: ({ event }) => console.error("[appMachine] app failed to load", event.error),
+          },
+        ],
       },
     },
+    // Only online. Signing in leaves the page, so there is no way out from here.
+    signedOut: {},
     failed: {},
     ready: {
       type: "parallel",

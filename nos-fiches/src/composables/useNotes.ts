@@ -18,16 +18,11 @@ export function useNotes(): UseNotesReturn {
   const noteOf = (id: string): Partial<RecipeNote> => notes.value[id] ?? {};
   const isHidden = (id: string): boolean => !!notes.value[id]?.hidden;
 
-  const mergeNotes = (incoming: NotesMap): void => {
-    const updatedAt = new Date().toISOString();
-    saveNotes(Object.fromEntries(Object.entries(incoming).map(([id, note]) => [id, { ...noteOf(id), ...note, updatedAt }])));
-  };
-
-  const saveNote = (id: string, patch: RecipeNotePatch): void => mergeNotes({ [id]: patch });
+  const saveNote = (id: string, patch: RecipeNotePatch): void => saveNotes({ [id]: patch });
 
   const addCooked = (id: string, delta: number): void => {
     saveNote(id, { cooked: Math.max(0, (noteOf(id).cooked ?? 0) + delta) });
   };
 
-  return { notes, isSaved, noteOf, isHidden, saveNote, addCooked, importNotes: mergeNotes };
+  return { notes, isSaved, noteOf, isHidden, saveNote, addCooked, importNotes: saveNotes };
 }

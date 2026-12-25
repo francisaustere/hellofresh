@@ -30,14 +30,15 @@ What the parents save (notes, store aisles, shopping list, gallery preferences) 
 ```
 src/
   App.vue, main.ts, main.css, i18n.ts
-  state/appMachine.ts        flow: loading → ready { view: gallery | recipe.reading | recipe.cooking, sheet: closed | open }
+  state/appMachine.ts        flow: loading → signedOut | failed | ready { view: gallery | recipe.reading | recipe.cooking, sheet: closed | open }
   engine/                    pure logic: data schema, search, quantities, shopping list, aisles file, seasons, sorting, frequency stars, RecipeCatalog (related recipes)
   core/saved/                SavedDataStore (loads and saves through the local program), takeover of the old browser data
   core/notes/                what a note holds, JSON backup
-  core/localServer.ts        requests to the local program, answered by scripts/local-api.mjs
+  core/server.ts             requests to the program behind the app (scripts/local-api.mjs, or ../en-ligne/ online)
+  core/account.ts            sign-in and sign-out, online only
   core/projectTools.ts       recipe import and data copy (`npm run dev` only)
   composables/               useAppActor, useSavedData, useNotes, useBasket, useAisles, useGalleryPreferences, useShoppingText, useSeasonLabel, useHashRoute, useToast, useGSAP
-  components/views/          GalleryView, RecipeView
+  components/views/          GalleryView, RecipeView, SignInView (online only)
   components/gallery/        recipe card, import form
   components/recipe/         heart panel, note, ingredients, steps, related
   components/overlays/       CookMode, ShoppingSheet and its dialogs (store settings, export, missing aisle)
@@ -49,4 +50,4 @@ URLs: `#r-<recipe id>` opens a recipe, so links can be shared and the back butto
 
 ## Deploy
 
-Not online today. The built app (`dist/`) needs something that answers `/api/load-data` and `/api/save-data`: `npm run preview` does on this computer; a host would need its own version of them (see docs/database.md). `index.html` carries `noindex`; keep the URL private.
+The online version is in `../en-ligne/` (Cloudflare, Google sign-in): see its README. The built app (`dist/`) needs something that answers `/api/load-data` and `/api/save-data`; `npm run preview` does on this computer. `index.html` carries `noindex`; keep the URL private.

@@ -1,12 +1,15 @@
 import { computed, type ComputedRef } from "vue";
-import { useSavedSetting } from "@/composables/useSavedData";
+import { replaceSavedRecord, useSavedRecord } from "@/composables/useSavedData";
 import { aisleKey, createAisleFinder, listAisles, type Aisle, type AisleFinder, type AisleMap } from "@/engine/aisle.utils";
 import type { Recipe } from "@/engine/recipe.schema";
 import { recipeSeasons, type SeasonName } from "@/engine/season.utils";
 
-const aisles = useSavedSetting<AisleMap>("store-mapping", {});
+const AISLES = "store-mapping";
+const CUSTOM_TYPES = "ingredient-custom-types";
+
+const aisles = useSavedRecord<Aisle>(AISLES);
 // Aisles chosen one by one in earlier versions; new choices go straight to `aisles`
-const customTypes = useSavedSetting<Record<string, string>>("ingredient-custom-types", {});
+const customTypes = useSavedRecord<string>(CUSTOM_TYPES);
 
 const allAisles = computed<AisleMap>(() => {
   const known = Object.values(aisles.value);
@@ -49,11 +52,11 @@ export function useAisles(): UseAislesReturn {
 
   const replaceAisles = (next: AisleMap): (() => void) => {
     const previous = { aisles: aisles.value, customTypes: customTypes.value };
-    aisles.value = next;
-    customTypes.value = {};
+    replaceSavedRecord(AISLES, next);
+    replaceSavedRecord(CUSTOM_TYPES, {});
     return () => {
-      aisles.value = previous.aisles;
-      customTypes.value = previous.customTypes;
+      replaceSavedRecord(AISLES, previous.aisles);
+      replaceSavedRecord(CUSTOM_TYPES, previous.customTypes);
     };
   };
 
