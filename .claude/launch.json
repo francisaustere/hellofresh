@@ -3,9 +3,12 @@
   "configurations": [
     {
       "name": "site",
-      "runtimeExecutable": "python3",
+      "runtimeExecutable": "npm",
       "runtimeArgs": [
-        "scripts/serve.py"
+        "run",
+        "dev",
+        "--prefix",
+        "en-ligne"
       ],
       "port": 8737
     }

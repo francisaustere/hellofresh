@@ -1,0 +1,26 @@
+{
+  "name": "mes-fiches-en-ligne",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Mes fiches en ligne (Cloudflare) : comptes et base partagée. Voir README.md",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "scripts": {
+    "extension": "cd .. && zip -q -FS -r site/extension.zip extension -x '*.DS_Store'",
+    "dev": "npm run extension && wrangler d1 migrations apply mes-fiches --local && wrangler dev --port 8737",
+    "deploy": "npm run check && npm run extension && wrangler d1 migrations apply mes-fiches --remote && wrangler deploy",
+    "compte": "node scripts/compte.mjs",
+    "type-check": "tsc --noEmit",
+    "test": "node --test test/*.test.mjs",
+    "check": "npm run type-check && npm test"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261223.1",
+    "esbuild": "^0.28.2",
+    "miniflare": "^5.20261217.1",
+    "typescript": "^6.0.3",
+    "wrangler": "^4.177.0"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mes-fiches",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // La page est servie telle quelle ; seules les adresses /api/ passent par le programme
+  "assets": {
+    "directory": "../site",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mes-fiches",
+      // Donné par « wrangler d1 create » (README, étape 2). Ce n'est pas un secret.
+      "database_id": "c391bb33-a9fe-4629-aaac-15b2e00fd508",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    // Donné par Google (README, étape 4). Ce n'est pas un secret. Le code secret, lui, ne va jamais ici.
+    "GOOGLE_CLIENT_ID": "217882913208-ts7it8i5rug2592e61g8nhr8l4rdfog7.apps.googleusercontent.com"
+  }
+}

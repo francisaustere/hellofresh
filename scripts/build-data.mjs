@@ -62,6 +62,14 @@ function minutes(iso) {
   return m ? (+m[1] || 0) * 60 + (+m[2] || 0) : null
 }
 
+// Les noms de HelloFresh trompent : « prepTime » est le « Temps total » affiché sur la page, « totalTime » le temps passé
+// en cuisine. Quelques recettes ont un temps en cuisine plus long que le total : il est faux, on l'écarte.
+function readTimes(r) {
+  const totalTime = minutes(r.prepTime)
+  const prepTime = minutes(r.totalTime)
+  return { totalTime, prepTime: totalTime && prepTime > totalTime ? null : prepTime }
+}
+
 // Étiquettes du site HelloFresh : on fusionne les doublons et on retire les étiquettes internes.
 const TAG_RENAME = { 'Rapido': 'Rapide', 'Oven-free': 'Sans four', 'Famille': 'Familial' }
 const TAG_DROP = new Set(['SEO'])
@@ -169,8 +177,7 @@ for (const line of lines) {
     headline: (r.headline || '').trim(),
     url: r.websiteUrl || url,
     sources: line.split(/\s+/),
-    totalTime: minutes(r.totalTime),
-    prepTime: minutes(r.prepTime),
+    ...readTimes(r),
     difficulty: r.difficulty,
     tags: cleanTags((r.tags || []).map(t => t.name).filter(Boolean)),
     kcal: Math.round(r.nutrition?.find(n => n.type === 'energy' || /kcal/i.test(n.unit || ''))?.amount || 0) || null,

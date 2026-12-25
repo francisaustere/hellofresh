@@ -1,5 +1,10 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mes fiches HelloFresh</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
@@ -41,6 +46,7 @@
 * { box-sizing: border-box; }
 html, body { min-height: 100%; }
 body {
+  margin: 0;
   background: var(--bg);
   color: var(--ink);
   font: 400 16px/1.5 var(--font-body);
@@ -62,7 +68,7 @@ h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; le
 
 /* En-tête */
 .top {
-  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
+  position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--banner, 0px)); z-index: 20;
   background: color-mix(in srgb, var(--bg) 92%, transparent);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
@@ -211,7 +217,7 @@ mark { background: var(--hi-soft); color: inherit; border-radius: 3px; padding: 
 /* Panneau courses */
 .sheet-bg { position: fixed; inset: 0; background: rgb(0 0 0 / .35); z-index: 35; }
 .sheet {
-  position: fixed; z-index: 36; top: 0; right: 0; bottom: 0; width: min(440px, 100%);
+  position: fixed; z-index: 36; top: var(--banner, 0px); right: 0; bottom: 0; width: min(440px, 100%);
   background: var(--bg); border-left: 1px solid var(--line); display: flex; flex-direction: column;
   padding: calc(env(safe-area-inset-top, 0px) + 16px) max(16px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 16px) 16px;
 }
@@ -261,8 +267,77 @@ mark { background: var(--hi-soft); color: inherit; border-radius: 3px; padding: 
 .toast span { white-space: nowrap; }
 .toast button { border: 0; border-radius: 999px; padding: 6px 12px; background: var(--hi); color: #2b2203; font-weight: 700; }
 
+/* Historique des commandes */
+.sheet-head h2 { flex: 1; }
+.orders { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
+.orders > li { display: grid; gap: 10px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+.orders h3 { font-size: 17px; }
+.orders h3::first-letter { text-transform: uppercase; }
+.orders .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+/* Extension Carrefour : bandeau et marche à suivre */
+.banner {
+  position: sticky; top: 0; z-index: 38; display: flex; align-items: center; justify-content: center; gap: 14px;
+  padding: 8px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); background: var(--hi); color: #2b2203; font-weight: 600;
+}
+.banner[hidden] { display: none; }
+.banner .btn { padding: 8px 14px; background: #2b2203; color: #fff; }
+.banner .x { background: none; color: inherit; }
+.install {
+  width: min(520px, calc(100% - 32px)); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px;
+  background: var(--bg); color: var(--ink); box-shadow: var(--shadow);
+}
+.install::backdrop { background: rgb(0 0 0 / .5); }
+.install .btn { text-decoration: none; }
+.install ol { margin: 16px 0; padding-left: 22px; display: grid; gap: 12px; }
+.install code { background: var(--chip); border-radius: 6px; padding: 2px 6px; }
+.link { border: 0; background: none; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Connexion */
+.signed-out .search, .signed-out .cart-btn { display: none; }
+.sign-in { max-width: 26rem; margin: 0 auto; padding: 48px 0; display: grid; gap: 16px; justify-items: center; text-align: center; }
+.sign-in p { margin: 0; }
+.sign-in .brand-dot { width: 44px; height: 44px; }
+.sign-in-message { background: var(--hi-soft); color: var(--hi-ink); border-radius: var(--radius); padding: 12px 16px; }
+.sign-in form { width: 100%; display: grid; gap: 14px; text-align: left; }
+.sign-in label { display: grid; gap: 6px; font-weight: 600; }
+.sign-in label.show { display: flex; align-items: center; gap: 10px; font-weight: 400; }
+.sign-in label.show input { width: 20px; height: 20px; accent-color: var(--accent); }
+.sign-in input:is([name="email"], [name="password"]) {
+  width: 100%; border: 1.5px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 12px 14px; font-weight: 400;
+}
+.sign-in .btn { width: 100%; text-decoration: none; min-height: 48px; justify-content: center; gap: 10px; }
+.sign-in .btn:disabled { opacity: .5; }
+.switch { border: 0; background: none; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.account { border-top: 1px solid var(--line); padding-top: 14px; }
+.account .switch { padding: 0; min-height: 32px; font-size: 14px; }
+
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
+</head>
+<body>
+
+<div class="banner" id="banner" hidden>
+  <span>Remplis ton panier Carrefour en un clic avec l'extension Chrome.</span>
+  <button class="btn" data-install>Télécharger l'extension</button>
+  <button class="x" id="bannerClose" aria-label="Fermer ce bandeau">×</button>
+</div>
+
+<dialog class="install" id="install" aria-labelledby="installTitle">
+  <div class="sheet-head">
+    <h2 id="installTitle">Installer l'extension</h2>
+    <button class="x" data-install-close aria-label="Fermer">×</button>
+  </div>
+  <ol>
+    <li><a class="btn" href="extension.zip" download="mes-fiches-carrefour.zip">Télécharger l'extension</a></li>
+    <li>Ouvre le fichier téléchargé : il donne un dossier <b>extension</b>. Range-le à un endroit où il restera.</li>
+    <li>Dans la barre d'adresse de Chrome, tape <code>chrome://extensions</code></li>
+    <li>En haut à droite, active <b>Mode développeur</b>.</li>
+    <li>Clique <b>Charger l'extension non empaquetée</b> et choisis le dossier <b>extension</b>.</li>
+    <li>Reviens ici et <button class="link" id="installDone">recharge la page</button>.</li>
+  </ol>
+  <p class="hint">Déjà installée avant ? Remplace l'ancien dossier par celui-ci, puis clique la flèche ronde de l'extension dans <code>chrome://extensions</code>.</p>
+</dialog>
 
 <header class="top">
   <div class="wrap">
@@ -282,15 +357,11 @@ mark { background: var(--hi-soft); color: inherit; border-radius: 3px; padding: 
 
 <main id="app" class="wrap"><p class="empty">Chargement des fiches…</p></main>
 
+<script src="compte.js"></script>
 <script>
 const $ = (s, el = document) => el.querySelector(s)
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’']/g, ' ')
-
-const store = {
-  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d } catch { return d } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} },
-}
 
 // Clé d'ingrédient pour rapprocher les recettes : « Tête d'ail » et « Ail » sont le même achat.
 const ALIASES = [
@@ -309,54 +380,36 @@ function ingKey(name) {
 let DATA = { recipes: [], icons: { index: {}, size: 64, cols: 16 } }
 let byId = new Map()
 let idf = new Map()
-let state = {
-  q: '',
-  tag: null,
-  servings: store.get('servings', 2),
-  cart: store.get('cart', []),
-  checked: store.get('checked', {}),
-}
+let state = { q: '', tag: null, servings: 2, cart: [], checked: {} }
 
-function saveCart() { store.set('cart', state.cart); $('#cartN').textContent = state.cart.length }
-
-// Mes notes et les fiches retirées : dans la base de l'artefact (mêmes données sur tous les appareils),
-// sinon dans le navigateur quand la base n'est pas disponible (aperçu local).
+// Notes et fiches retirées, d'après ce qui est enregistré dans l'espace (compte.js)
 let notes = {}
-let notesCol = null
-const writing = new Map()
 const note = id => notes[id] || {}
 const isHidden = id => !!note(id).hidden
 
-async function initNotes() {
-  const db = window.claude?.use ? await window.claude.use('db').catch(() => null) : null
-  if (!db) {
-    notes = store.get('notes', {})
-    return refresh()
+function readSaved() {
+  notes = {}
+  for (const [name, value] of Object.entries(account.readAll('note'))) {
+    const [id, field] = name.split('/')
+    notes[id] = { ...notes[id], [field]: value }
   }
-  notesCol = db.collection('notes')
-  const timer = setTimeout(() => toast('Tes notes ne sont pas encore chargées. Vérifie ta connexion.'), 10000)
-  notesCol.onSnapshot(snap => {
-    if (!snap.metadata.fromCache) clearTimeout(timer)
-    const next = {}
-    for (const d of snap.docs) next[d.id] = d.data()
-    // garder ce qui est en cours d'écriture sur cet appareil
-    for (const id of writing.keys()) next[id] = notes[id]
-    notes = next
-    refresh()
-  }, () => { clearTimeout(timer); toast('Tes notes ne peuvent pas être chargées pour le moment.') })
+  // dans l'ordre d'ajout
+  state.cart = Object.entries(account.readAll('cart')).sort(([, a], [, b]) => a - b).map(([id]) => id).filter(id => byId.has(id))
+  state.checked = account.readAll('checked')
+  state.servings = account.read('servings', 2)
+  $('#cartN').textContent = state.cart.length
+}
+function save(values) { account.save(values); readSaved() }
+function saveNote(id, patch) {
+  save(Object.fromEntries(Object.entries(patch).map(([field, value]) => [`note/${id}/${field}`, value || null])))
 }
 
-function saveNote(id, patch) {
-  notes = { ...notes, [id]: { ...note(id), ...patch, updatedAt: new Date().toISOString() } }
-  if (!notesCol) {
-    store.set('notes', notes)
-    return toast('Pas connecté à Claude : ce changement ne sera pas gardé.')
-  }
-  // une écriture à la fois par fiche
-  const prev = writing.get(id) || Promise.resolve()
-  const p = prev.then(() => notesCol.doc(id).set({ ...notes[id] })).catch(() => toast('La note n\'a pas pu être enregistrée.'))
-  writing.set(id, p)
-  p.finally(() => { if (writing.get(id) === p) writing.delete(id) })
+// Un changement fait sur un autre appareil
+function showChanges() {
+  readSaved()
+  refresh()
+  const body = $('.sheet-body')
+  if (body) { const y = body.scrollTop; renderSheet(); $('.sheet-body').scrollTop = y }
 }
 
 function refresh() {
@@ -366,11 +419,13 @@ function refresh() {
 }
 
 let toastTimer = null
-function toast(text, action) {
+let undo = null
+function toast(text, onUndo) {
+  undo = onUndo
   $('#toast')?.remove()
   const el = document.createElement('div')
   el.id = 'toast'; el.className = 'toast'; el.setAttribute('role', 'status')
-  el.innerHTML = `<span>${esc(text)}</span>${action ? `<button data-undo="${esc(action)}">Annuler</button>` : ''}`
+  el.innerHTML = `<span>${esc(text)}</span>${onUndo ? '<button data-undo>Annuler</button>' : ''}`
   document.body.append(el)
   clearTimeout(toastTimer)
   toastTimer = setTimeout(() => el.remove(), 6000)
@@ -562,9 +617,7 @@ function renderRecipe(r, toTop = true) {
               </div>
             </div>
             <textarea id="note-comment" placeholder="Un mot pour la prochaine fois : plus de sauce, doubler le citron…">${esc(mine.comment || '')}</textarea>
-            <span class="saved">${notesCol
-              ? `Enregistré dans ton compte, sur tous tes appareils.${rating ? ' Touche la même étoile pour retirer la note.' : ''}`
-              : `<b>Tu n'es pas connecté à Claude</b> : cette note ne restera pas après un rechargement. Connecte-toi sur claude.ai puis rouvre ce lien.`}</span>
+            <span class="saved">Enregistré dans ton espace, sur tous tes appareils.${rating ? ' Touche la même étoile pour retirer la note.' : ''}</span>
           </div>
           <button class="danger" data-hide="${r.id}">Retirer cette fiche de ma collection</button>
         </div>
@@ -666,10 +719,7 @@ function renderCook(k) {
 }
 
 /* Courses */
-function toggleCart(id) {
-  state.cart = state.cart.includes(id) ? state.cart.filter(x => x !== id) : [...state.cart, id]
-  saveCart()
-}
+function toggleCart(id) { save({ [`cart/${id}`]: state.cart.includes(id) ? null : Date.now() }) }
 function shoppingList() {
   const n = state.servings
   const lines = new Map()
@@ -693,6 +743,55 @@ function shoppingList() {
   return { buy: all.filter(l => l.shipped).sort(sort), pantry: all.filter(l => !l.shipped).sort(sort) }
 }
 
+/* Historique : une commande à chaque « Remplir mon panier Carrefour » */
+const SAME_ORDER_MS = 12 * 3600 * 1000
+const readOrders = () => Object.entries(account.readAll('order')).map(([at, order]) => ({ at: +at, ...order })).sort((a, b) => b.at - a.at)
+// Une fiche peut changer de numéro quand les recettes sont mises à jour : on la retrouve alors par son nom
+const orderedRecipe = ({ id, name }) => byId.get(id) || DATA.recipes.find(r => r.name === name)
+
+function recordOrder() {
+  const recipes = state.cart.map(id => byId.get(id)).map(({ id, name }) => ({ id, name }))
+  const now = Date.now()
+  const [last] = readOrders()
+  const key = order => JSON.stringify([order.servings, order.recipes.map(r => r.id).sort()])
+  const order = { recipes, servings: state.servings }
+  // Deux clics pour les mêmes courses font une seule commande
+  const isSame = last && now - last.at < SAME_ORDER_MS && key(last) === key(order)
+  save({ ...(isSame && { [`order/${last.at}`]: null }), [`order/${now}`]: order })
+}
+function orderAgain(at) {
+  const order = readOrders().find(o => o.at === at)
+  if (!order) return
+  const ids = order.recipes.map(orderedRecipe).filter(r => r && !state.cart.includes(r.id)).map(r => r.id)
+  const now = Date.now()
+  save({ servings: order.servings, ...Object.fromEntries(ids.map((id, k) => [`cart/${id}`, now + k])) })
+  sheetView = 'list'
+  renderSheet()
+  refresh()
+}
+function forgetOrder(at) {
+  const name = `order/${at}`
+  const order = account.read(name)
+  save({ [name]: null })
+  renderSheet()
+  toast('Commande retirée.', () => { save({ [name]: order }); if ($('#sheet')) renderSheet() })
+}
+function ordersHtml() {
+  const orders = readOrders()
+  if (!orders.length) return '<p class="hint">Rien pour l\'instant. Chaque fois que tu cliques « Remplir mon panier Carrefour », les recettes de ta liste s\'ajoutent ici.</p>'
+  return `<ul class="orders">${orders.map(({ at, recipes, servings }) => `<li>
+    <h3>${esc(new Date(at).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</h3>
+    <div class="label">${recipes.length} recette${recipes.length > 1 ? 's' : ''} · pour ${servings} pers.</div>
+    <ul class="sel">${recipes.map(line => {
+      const r = orderedRecipe(line)
+      return r ? `<li>${r.photo ? `<img src="${photo(r)}" alt="" loading="lazy">` : '<span></span>'}<button class="nm" data-open="${r.id}">${esc(r.name)}</button></li>`
+        : `<li><span></span><span>${esc(line.name)}</span></li>`
+    }).join('')}</ul>
+    <div class="row"><button class="btn ghost" data-again="${at}">Remettre dans les courses</button><button class="link hint" data-forget="${at}">Retirer</button></div>
+  </li>`).join('')}</ul>`
+}
+
+let sheetView = 'list'
 function renderSheet() {
   let bg = $('#sheetBg'), el = $('#sheet')
   if (!el) {
@@ -715,11 +814,12 @@ function renderSheet() {
 
   el.innerHTML = `
     <div class="sheet-head">
-      <h2>Mes courses</h2>
+      <h2>${sheetView === 'list' ? 'Mes courses' : 'Historique'}</h2>
+      ${sheetView === 'list' ? '<button class="chip" data-view="orders">Historique</button>' : '<button class="chip" data-view="list">Mes courses</button>'}
       <button class="x" data-close-sheet aria-label="Fermer">×</button>
     </div>
     <div class="sheet-body">
-      ${sel.length ? `
+      ${sheetView === 'orders' ? ordersHtml() : sel.length ? `
       <div>
         <div class="servings" style="margin-bottom:8px">
           <span class="label">${sel.length} recette${sel.length > 1 ? 's' : ''}</span>
@@ -739,7 +839,7 @@ function renderSheet() {
       </div>
       ${carrefour ? `<div class="carrefour">
         <a class="btn" id="carrefourGo" href="${esc(carrefour.href)}" target="_blank" rel="noopener">Remplir mon panier Carrefour · ${carrefour.count}</a>
-        <p class="hint">Ouvre carrefour.fr avec ces produits, sauf ceux que tu as cochés. Il faut l'extension « Mes fiches → Carrefour » dans Chrome.</p>
+        <p class="hint">Ouvre carrefour.fr avec ces produits, sauf ceux que tu as cochés.${hasExtension ? '' : ' Il faut <button class="link" data-install>l\'extension « Mes fiches → Carrefour »</button> dans Chrome, sur un ordinateur.'}</p>
       </div>` : ''}
       ${pantry.length ? `<div>
         <div class="label" style="margin-bottom:4px">À vérifier dans le placard</div>
@@ -750,9 +850,10 @@ function renderSheet() {
         ${sugg.map(o => relCard(o)).join('')}
       </div>` : ''}
       ` : `<p class="hint">Ajoute des fiches avec « Ajouter aux courses ». Leurs ingrédients s'additionnent ici, et le site te propose des recettes qui réutilisent les mêmes produits.</p>`}
+      <p class="hint account">Connecté avec ${esc(account.email)}<br><button class="switch" id="signOut">Se déconnecter</button></p>
     </div>`
 }
-function closeSheet() { $('#sheet')?.remove(); $('#sheetBg')?.remove() }
+function closeSheet() { $('#sheet')?.remove(); $('#sheetBg')?.remove(); sheetView = 'list' }
 
 // Lien vers carrefour.fr avec la liste dans l'adresse (#mesfiches=…), lu par l'extension « Mes fiches → Carrefour ».
 // Le fragment après # reste dans le navigateur : il n'est jamais envoyé aux serveurs de Carrefour.
@@ -771,6 +872,24 @@ function carrefourLink(buy) {
   return { href: `https://www.carrefour.fr/#mesfiches=${b64}`, count: items.length }
 }
 
+/* Extension Carrefour. Elle se signale elle-même sur la page (extension/presence.js). */
+const hasExtension = !!document.documentElement.dataset.carrefourExtension
+function showBanner() {
+  // userAgentData n'existe que dans Chrome et ses cousins, les seuls où l'extension s'installe. Sur téléphone, elle ne s'installe pas.
+  const canInstall = navigator.userAgentData?.mobile === false
+  if (hasExtension || !canInstall) return
+  const banner = $('#banner')
+  banner.hidden = false
+  // l'en-tête et le panneau des courses se placent dessous
+  new ResizeObserver(() => document.documentElement.style.setProperty('--banner', `${banner.offsetHeight}px`)).observe(banner)
+}
+$('#bannerClose').addEventListener('click', () => {
+  $('#banner').hidden = true
+  document.documentElement.style.setProperty('--banner', '0px')
+})
+$('#installDone').addEventListener('click', () => location.reload())
+$('#install').addEventListener('click', e => { if (e.target.id === 'install' || e.target.closest('[data-install-close]')) $('#install').close() })
+
 /* Navigation : #r-<id> ouvre une fiche */
 function route() {
   saveComment()
@@ -787,6 +906,7 @@ function open(id) {
 }
 
 document.addEventListener('click', e => {
+  if (e.target.closest('#carrefourGo')) return recordOrder()
   const t = e.target.closest('button, [data-close-sheet]')
   if (!t) return
   saveComment()
@@ -801,17 +921,16 @@ document.addEventListener('click', e => {
   if (t.dataset.hide) {
     const id = t.dataset.hide
     saveNote(id, { hidden: true })
-    state.cart = state.cart.filter(x => x !== id); saveCart()
-    toast('Fiche retirée.', id)
+    if (state.cart.includes(id)) toggleCart(id)
+    toast('Fiche retirée.', () => { saveNote(id, { hidden: false }); refresh() })
     history.pushState('', '', location.pathname + location.search)
     return route()
   }
-  if (t.dataset.undo || t.dataset.restore) {
-    const id = t.dataset.undo || t.dataset.restore
-    saveNote(id, { hidden: false })
-    $('#toast')?.remove()
-    return refresh()
-  }
+  if (t.dataset.undo !== undefined) { undo?.(); return $('#toast')?.remove() }
+  if (t.dataset.restore) { saveNote(t.dataset.restore, { hidden: false }); return refresh() }
+  if (t.dataset.view) { sheetView = t.dataset.view; return renderSheet() }
+  if (t.dataset.again) return orderAgain(+t.dataset.again)
+  if (t.dataset.forget) return forgetOrder(+t.dataset.forget)
   if (t.dataset.cook !== undefined) return renderCook(+t.dataset.cook)
   if (t.hasAttribute('data-close')) return closeCook()
   if (t.hasAttribute('data-close-sheet')) return closeSheet()
@@ -821,12 +940,14 @@ document.addEventListener('click', e => {
     return current ? renderRecipe(current) : renderGallery()
   }
   if (t.dataset.serv) {
-    state.servings = +t.dataset.serv; store.set('servings', state.servings)
+    save({ servings: +t.dataset.serv })
     if ($('#sheet')) renderSheet()
     if (current && !$('#sheet')) { const y = scrollY; renderRecipe(current); scrollTo(0, y) }
     return
   }
+  if (t.dataset.install !== undefined) return $('#install').showModal()
   if (t.id === 'cartBtn') return renderSheet()
+  if (t.id === 'signOut') account.signOut().catch(error => toast(error.message))
 })
 // Le commentaire s'enregistre après une pause dans la frappe, et en quittant le champ.
 let commentTimer = null
@@ -835,7 +956,10 @@ function saveComment() {
   const ta = $('#note-comment')
   if (!ta || !current) return
   const v = ta.value.trim()
-  if (v !== (note(current.id).comment || '')) saveNote(current.id, { comment: v })
+  // comparé au texte affiché au départ : sans rien taper, on n'écrase pas un mot écrit sur un autre appareil
+  if (v === ta.defaultValue.trim()) return
+  ta.defaultValue = v
+  saveNote(current.id, { comment: v })
 }
 document.addEventListener('input', e => {
   if (e.target.id === 'note-comment') { clearTimeout(commentTimer); commentTimer = setTimeout(saveComment, 800) }
@@ -844,7 +968,7 @@ document.addEventListener('focusout', e => { if (e.target.id === 'note-comment')
 document.addEventListener('change', e => {
   const k = e.target.dataset?.check
   if (k) {
-    state.checked[k] = e.target.checked; store.set('checked', state.checked)
+    save({ [`checked/${k}`]: e.target.checked || null })
     const a = $('#carrefourGo'), c = carrefourLink(shoppingList().buy)
     if (a && c) { a.href = c.href; a.textContent = `Remplir mon panier Carrefour · ${c.count}`; a.closest('.carrefour').hidden = false }
     if (a && !c) a.closest('.carrefour').hidden = true
@@ -864,18 +988,27 @@ $('#q').addEventListener('input', e => {
 })
 window.addEventListener('hashchange', route)
 
-fetch('data.json').then(r => r.json()).then(d => {
+Promise.all([
+  fetch('data.json').then(r => r.json()),
+  account.open({
+    onChange: showChanges,
+    onFailed: () => toast('Hors ligne : ce sera enregistré plus tard.'),
+  }),
+]).then(([d]) => {
   DATA = d
   byId = new Map(d.recipes.map(r => [r.id, r]))
   const df = new Map()
   for (const r of d.recipes) for (const k of keysOf(r)) df.set(k, (df.get(k) || 0) + 1)
   const N = d.recipes.length
   for (const [k, c] of df) idf.set(k, Math.log((N + 1) / c))
-  state.cart = state.cart.filter(id => byId.has(id))
-  saveCart()
+  readSaved()
   route()
-  initNotes()
-}).catch(() => {
+  showBanner()
+}).catch(error => {
+  if (error instanceof account.SignInNeeded) return account.showSignIn($('#app'))
+  console.error('[mes-fiches] chargement impossible', error)
   $('#app').innerHTML = '<p class="empty">Les fiches n\'ont pas pu être chargées. Recharge la page.</p>'
 })
 </script>
+</body>
+</html>
