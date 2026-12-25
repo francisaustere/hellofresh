@@ -25,4 +25,4 @@ Ce que l'agent qui aide papa doit savoir d'une session à l'autre. À lire au d�
 
 - Remettre le dossier de papa d'aplomb (HANDOFF.md, version de décembre) : à faire à sa prochaine session.
 - À la première ouverture chez papa : vérifier avec lui qu'il retrouve ses étoiles et ses rayons, et que le dossier `nos-fiches-donnees` existe.
-- Mise en ligne : la version avec connexion Google et base partagée est prête dans `en-ligne/`. C'est François qui la met en ligne. D'ici là, rien ne change pour papa.
+- Le site est en ligne depuis le 25 décembre 2026 (connexion Google, ou adresse e-mail et mot de passe, notes partagées entre papa et maman). Les notes de papa du 25 décembre y sont. Il ne partage rien avec l'app de l'ordinateur : ce que papa note ici après cette date n'arrive pas sur le site. Seul François met le site à jour (`en-ligne/`). Ne pas écrire l'adresse du site dans le dépôt.

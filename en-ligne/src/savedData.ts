@@ -4,7 +4,7 @@ import { RequestError } from "./http.utils";
 // D1 takes at most 2 MB per value
 const MAX_BODY_LENGTH = 1_900_000;
 
-type JsonRecord = Record<string, unknown>;
+export type JsonRecord = Record<string, unknown>;
 
 function isRecord(value: unknown): value is JsonRecord {
   return !!value && typeof value === "object" && !Array.isArray(value);

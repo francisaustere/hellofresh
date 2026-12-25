@@ -3,7 +3,8 @@
 //   npm run compte -- lien prenom@yahoo.com https://nos-fiches.<compte>.workers.dev
 //   npm run compte -- retirer prenom@gmail.com
 //   npm run compte -- liste
-// « lien » : pour quelqu'un sans compte Google. Le lien marche une fois, pendant 7 jours ; un lien par appareil.
+// « lien » : pour quelqu'un sans compte Google, ou qui a oublié son mot de passe. Le lien ouvre la page où choisir
+// son mot de passe. Il marche une fois, pendant 7 jours.
 // « parents » est le nom de l'espace : deux adresses avec le même espace partagent notes et courses.
 // Ajouter --local pour la base d'essai de cet ordinateur.
 import { spawnSync } from 'node:child_process'
@@ -38,7 +39,7 @@ const ACTIONS = {
     if (!site) throw new Error("adresse du site manquante, par exemple https://nos-fiches.<compte>.workers.dev")
     const token = randomBytes(32).toString('base64url')
     // Après « # » : cette partie n'est envoyée à aucun serveur
-    message = `Lien pour ${email} (une seule fois, ${LINK_DAYS} jours) :\n${site.origin}/#lien=${token}`
+    message = `Lien pour choisir le mot de passe de ${email} (une seule fois, ${LINK_DAYS} jours) :\n${site.origin}/#lien=${token}`
     // Rien n'est ajouté si l'adresse n'est pas autorisée
     return `INSERT INTO links SELECT '${createHash('sha256').update(token).digest('base64url')}', email, unixepoch() + ${LINK_DAYS * 24 * 3600}
       FROM accounts WHERE email = '${email}' RETURNING email;`
@@ -48,7 +49,7 @@ const ACTIONS = {
     checkEmail()
     return `DELETE FROM sessions WHERE email = '${email}'; DELETE FROM links WHERE email = '${email}'; DELETE FROM accounts WHERE email = '${email}';`
   },
-  liste: () => 'SELECT email, space_id AS espace, google_id IS NOT NULL AS deja_connecte FROM accounts ORDER BY space_id, email;',
+  liste: () => 'SELECT email, space_id AS espace, google_id IS NOT NULL AS google, password_hash IS NOT NULL AS mot_de_passe FROM accounts ORDER BY space_id, email;',
 }
 
 try {

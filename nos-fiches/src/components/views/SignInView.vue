@@ -2,20 +2,54 @@
   <section class="SignInView mx-auto grid max-w-md justify-items-center gap-5 py-16 text-center">
     <span class="SignInView__Dot size-12 bg-accent"></span>
     <h1 class="text-3xl font-extrabold">{{ t("header.brand") }}</h1>
-    <p class="text-muted">{{ linkToken ? t("signIn.linkIntro") : t("signIn.intro") }}</p>
+    <p class="text-muted">{{ linkToken ? t("signIn.choose.intro") : t("signIn.intro") }}</p>
     <p
       v-if="message"
       class="rounded-card bg-warn-soft px-4 py-3 text-warn"
       role="alert">{{ message }}</p>
-    <button
-      v-if="linkToken"
-      type="button"
-      class="Btn px-8 py-3.5 text-lg"
-      :disabled="isSigningIn"
-      @click="openWithLink(linkToken)">{{ t("signIn.link") }}</button>
+    <form
+      class="grid w-full gap-4 text-left"
+      @submit.prevent="submit">
+      <label class="grid gap-1.5 font-semibold">
+        {{ t("signIn.email") }}
+        <input
+          v-model.trim="email"
+          type="email"
+          required
+          autocomplete="username"
+          class="w-full rounded-card border-[1.5px] border-line bg-surface px-4 py-3 text-base font-normal">
+      </label>
+      <label class="grid gap-1.5 font-semibold">
+        {{ linkToken ? t("signIn.choose.password") : t("signIn.password") }}
+        <input
+          v-model="password"
+          :type="isPasswordShown ? 'text' : 'password'"
+          required
+          :minlength="linkToken ? MIN_PASSWORD_LENGTH : undefined"
+          :autocomplete="linkToken ? 'new-password' : 'current-password'"
+          class="w-full rounded-card border-[1.5px] border-line bg-surface px-4 py-3 text-base font-normal">
+      </label>
+      <label class="flex items-center gap-2.5">
+        <input
+          v-model="isPasswordShown"
+          type="checkbox"
+          class="size-5 accent-accent">
+        {{ t("signIn.showPassword") }}
+      </label>
+      <button
+        type="submit"
+        class="Btn justify-center px-8 py-3.5 text-lg"
+        :disabled="isSigningIn">{{ linkToken ? t("signIn.choose.submit") : t("signIn.submit") }}</button>
+    </form>
+    <p
+      v-if="!linkToken"
+      class="text-sm text-muted">{{ t("signIn.forgotten") }}</p>
+    <p
+      v-if="!linkToken"
+      class="text-muted">{{ t("signIn.or") }}</p>
     <a
-      v-else
-      class="Btn Btn--ghost bg-surface px-6 py-3.5 text-lg"
+      v-if="!linkToken"
+      class="Btn Btn--ghost w-full justify-center bg-surface px-6 py-3.5 text-lg"
       :href="SIGN_IN_URL">
       <svg
         width="22"
@@ -36,7 +70,10 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { readLinkToken, readSignInOutcome, SIGN_IN_URL, signInWithLink } from "@/core/account";
+import { choosePassword, readLinkToken, readSignInOutcome, SIGN_IN_URL, signInWithPassword } from "@/core/account";
+import { NoAnswerError } from "@/core/server";
+
+const MIN_PASSWORD_LENGTH = 8;
 
 // Google asks for its logo in its own colours, whatever the theme
 const GOOGLE_LOGO = [
@@ -49,22 +86,23 @@ const GOOGLE_LOGO = [
 const { t } = useI18n();
 const outcome = readSignInOutcome();
 const message = ref(outcome && t(`signIn.outcome.${outcome}`));
-const linkToken = ref(readLinkToken());
+const linkToken = readLinkToken();
+const email = ref("");
+const password = ref("");
+const isPasswordShown = ref(false);
 const isSigningIn = ref(false);
 
 // Said once: reloading the page should not say it again
 if (outcome) history.replaceState(null, "", location.pathname);
 
-async function openWithLink(token: string): Promise<void> {
+async function submit(): Promise<void> {
   isSigningIn.value = true;
   try {
-    await signInWithLink(token);
+    if (linkToken) await choosePassword(linkToken, email.value, password.value);
+    else await signInWithPassword(email.value, password.value);
   } catch (error) {
-    console.error("[SignInView] link refused", error);
-    message.value = t("signIn.linkFailed");
-    linkToken.value = null;
-    history.replaceState(null, "", location.pathname);
-  } finally {
+    console.error("[SignInView] sign-in refused", error);
+    message.value = error instanceof Error && !(error instanceof NoAnswerError) ? error.message : t("signIn.outcome.echec");
     isSigningIn.value = false;
   }
 }

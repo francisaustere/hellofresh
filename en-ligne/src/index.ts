@@ -2,7 +2,7 @@
 import type { Env } from "./env";
 import { finishSignIn, startSignIn } from "./google";
 import { answer, RequestError } from "./http.utils";
-import { signInWithLink } from "./link";
+import { choosePassword, signInWithPassword } from "./password";
 import { loadData, readBody, saveData } from "./savedData";
 import { closeSession, readSession } from "./session";
 
@@ -18,9 +18,11 @@ async function route(request: Request, url: URL, env: Env): Promise<Response> {
   if (request.method === "GET" && url.pathname === "/api/login/callback") return finishSignIn(request, url, env);
 
   if (!isFromApp(request, url)) throw new RequestError("demande refusée.", 403);
-  if (url.pathname === "/api/login/link") {
-    const { token } = await readBody(request);
-    return answer({ ok: true }, 200, { "Set-Cookie": await signInWithLink(token, env) });
+  if (url.pathname === "/api/login/password") {
+    return answer({ ok: true }, 200, { "Set-Cookie": await signInWithPassword(await readBody(request), env) });
+  }
+  if (url.pathname === "/api/login/choose-password") {
+    return answer({ ok: true }, 200, { "Set-Cookie": await choosePassword(await readBody(request), env) });
   }
   if (url.pathname === "/api/logout") {
     return answer({ ok: true }, 200, { "Set-Cookie": await closeSession(request, env) });

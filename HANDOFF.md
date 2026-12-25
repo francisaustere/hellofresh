@@ -119,7 +119,7 @@ npm run dev
 - Pour en garder une copie ailleurs (clé USB) : ferme le site, puis copie le dossier **nos-fiches-donnees**. Tu peux aussi passer par « Courses », puis « Param Magasin », puis « Sauvegarder les rayons et les notes » : ça crée deux fichiers, à garder en dehors du dossier du site. Pour les reprendre, c'est au même endroit : « Charger… ».
 - Si le site affiche « Vos derniers changements ne sont pas encore enregistrés », c'est que le Terminal est fermé. Relance le site : il les enregistrera tout seul.
 - Au démarrage, le Terminal affiche une ligne avec « ExperimentalWarning: SQLite ». C'est normal.
-- Le site ne marche que sur cet ordinateur, et seulement quand le Terminal le fait tourner. Pour l'avoir aussi sur le téléphone, il faudrait le mettre en ligne : demande à François.
+- Le site ne marche que sur cet ordinateur, et seulement quand le Terminal le fait tourner. Pour l'avoir aussi sur le téléphone, utilise le site en ligne : demande l'adresse à François. Le site et cet ordinateur gardent chacun leurs notes, donc mieux vaut n'utiliser que le site.
 - Si quelque chose bloque, copie le message affiché dans le Terminal et donne-le à Claude ou à François.
 
 ---
@@ -217,7 +217,7 @@ Un seul fichier SQLite, **hors du dépôt** (il est public) et hors du dossier d
 
 ### Choix faits, à respecter
 
-- **Les recettes viennent du JSON, ce que papa saisit va dans la base de l'ordinateur** (demandé par François le 25 décembre 2026, à la place du navigateur). Voir « Où sont les données de papa ». Le site n'est pas en ligne : la mise en ligne est préparée dans `en-ligne/`, c'est François qui s'en charge.
+- **Les recettes viennent du JSON, ce que papa saisit va dans la base de l'ordinateur** (demandé par François le 25 décembre 2026, à la place du navigateur). Voir « Où sont les données de papa ». Le site est aussi en ligne depuis le 25 décembre 2026, avec sa propre base (`en-ligne/`). Seul François le met à jour.
 - **Santé :** le site montre un badge cœur coloré et des remplacements d'ingrédients, **jamais de note chiffrée ni de quantité de sel**. Les conseils restent généraux et renvoient au médecin.
 - `nos-fiches/public/data.json` et `img/` sont générés par les scripts de `scripts/` puis copiés avec `npm run sync-data` (dans `nos-fiches/`) ; l'import y ajoute des recettes. Ne pas les modifier à la main.
 - **`scripts/build-parents.mjs` recrée `site-parents/data.json` et `img/` de zéro : le lancer tel quel effacerait les recettes importées par papa.** Les remettre ensuite (elles ont une photo dans `img/imports/`), ou les ajouter à `parents/recipes.txt` avant.
@@ -233,7 +233,7 @@ Un seul fichier SQLite, **hors du dépôt** (il est public) et hors du dossier d
 ### Ce qui reste possible (rien n'est en cours)
 
 - Mettre à jour les recettes après de nouvelles livraisons. C'est François qui le fait depuis son ordinateur, avec la chaîne `scripts/prefetch.mjs` → `build-data.mjs` → `build-parents.mjs`, puis `npm run sync-data`, puis un push sur `papamaman` (attention aux recettes importées, voir « Choix faits »). De ton côté : `git pull`. Si papa a importé des recettes entre-temps, `data.json` sera en conflit : fais-les d'abord envoyer à François.
-- Mettre le site en ligne pour l'avoir aussi sur le téléphone : c'est prêt dans `en-ligne/` (connexion Google, base partagée), et c'est François qui le fait, avec ses comptes. Ne rien lancer dans ce dossier.
+- Une recette importée sur l'ordinateur n'apparaît sur le site en ligne qu'après une mise à jour par François. Ne rien lancer dans `en-ligne/`.
 
 ### Si quelque chose ne marche pas
 

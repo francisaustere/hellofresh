@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { stretchPassword } from "@/core/password";
 import { post } from "@/core/server";
 
 /** The page that sends to Google, answered by ../en-ligne/src/google.ts. */
@@ -20,14 +21,20 @@ export function readSignInOutcome(): SignInOutcome {
   return OutcomeSchema.parse(new URLSearchParams(location.search).get(OUTCOME_PARAMETER));
 }
 
-/** Personal link sent to someone without a Google account: "#lien=<token>". */
+/** Personal link that lets someone choose their password: "#lien=<token>". */
 export function readLinkToken(): string | null {
   return /^#lien=([\w-]+)$/.exec(location.hash)?.[1] ?? null;
 }
 
-/** Signs in with a personal link, then opens the app. Throws when the link was already used or is too old. */
-export async function signInWithLink(token: string): Promise<void> {
-  await post("/api/login/link", z.object({}), { token });
+/** Signs in, then opens the app. Throws when the address or the password is wrong. */
+export async function signInWithPassword(email: string, password: string): Promise<void> {
+  await post("/api/login/password", z.object({}), { email, key: await stretchPassword(email, password) });
+  location.replace("/");
+}
+
+/** Saves the chosen password and signs in, then opens the app. Throws when the link was used, is too old or is for another address. */
+export async function choosePassword(token: string, email: string, password: string): Promise<void> {
+  await post("/api/login/choose-password", z.object({}), { token, email, key: await stretchPassword(email, password) });
   location.replace("/");
 }
 

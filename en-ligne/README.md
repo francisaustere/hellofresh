@@ -72,13 +72,15 @@ npm run deploy
 npm run compte -- ajouter prenom@gmail.com parents
 ```
 
-Le dernier mot est le nom de l'espace. Pour quelqu'un qui n'a pas de compte Google, l'ajouter de la même façon, puis créer un lien personnel :
+Le dernier mot est le nom de l'espace. Pour quelqu'un qui n'a pas de compte Google, l'ajouter de la même façon, puis créer un lien pour choisir son mot de passe :
 
 ```bash
 npm run compte -- lien prenom@yahoo.com https://nos-fiches.<compte>.workers.dev
 ```
 
-Le lien marche une fois, pendant 7 jours. Il en faut un par appareil. L'envoyer seulement à la personne : celui qui l'ouvre entre à sa place.
+La personne ouvre le lien, entre son adresse et choisit son mot de passe. Ensuite elle se connecte avec les deux, sur tous ses appareils. Le lien marche une fois, pendant 7 jours. Ne pas l'ouvrir à sa place, et ne l'envoyer qu'à elle.
+
+**Mot de passe oublié :** refaire un lien avec la même commande. Choisir un nouveau mot de passe déconnecte ses autres appareils. Le site n'envoie pas d'e-mails.
 
 ### 6. Reprendre les notes de papa
 

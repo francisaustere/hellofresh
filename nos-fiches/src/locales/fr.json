@@ -83,9 +83,17 @@
   "signIn": {
     "intro": "Connectez-vous pour retrouver vos recettes, vos notes et votre liste de courses.",
     "google": "Se connecter avec Google",
-    "linkIntro": "Bienvenue. Appuyez sur le bouton : cet appareil restera connecté.",
-    "link": "Se connecter",
-    "linkFailed": "Ce lien a déjà servi ou n'est plus valable. Demandez-en un nouveau à François.",
+    "or": "ou",
+    "email": "Adresse e-mail",
+    "password": "Mot de passe",
+    "showPassword": "Afficher le mot de passe",
+    "submit": "Se connecter",
+    "forgotten": "Mot de passe oublié ? Demandez un lien à François.",
+    "choose": {
+      "intro": "Bienvenue. Entrez votre adresse e-mail et choisissez votre mot de passe.",
+      "password": "Votre mot de passe (8 caractères ou plus)",
+      "submit": "Enregistrer et me connecter"
+    },
     "outcome": {
       "refusee": "Cette adresse Google n'est pas autorisée. Essayez avec une autre adresse, ou demandez à François.",
       "echec": "La connexion n'a pas marché. Réessayez."

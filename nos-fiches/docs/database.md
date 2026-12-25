@@ -1,6 +1,6 @@
 # What the parents save
 
-Status (2026-12-25): notes, stars, "reproduite" counts, store aisles, shopping list and gallery preferences are in one SQLite file on the computer that runs the app. Recipes and photos stay static (`public/data.json`, `public/img/`). The app is not online yet.
+Status (2026-12-25): notes, stars, "reproduite" counts, store aisles, shopping list and gallery preferences are in one SQLite file on the computer that runs the app. Recipes and photos stay static (`public/data.json`, `public/img/`). The app is also online, with its own database.
 
 ## How it works today
 
@@ -26,9 +26,9 @@ Whole values written by earlier versions are still read, then the small pieces o
 
 ## Online version
 
-Ready in `../en-ligne/` (Cloudflare Worker and D1), not deployed yet. François does it, following `en-ligne/README.md`. It serves `dist/` and answers the same two routes, with three differences:
+In `../en-ligne/` (Cloudflare Worker and D1), deployed on 2026-12-25. Only François deploys, following `en-ligne/README.md`. It serves `dist/` and answers the same two routes, with three differences:
 
-- **Sign-in.** Google, or a personal link for someone without a Google account. Only invited addresses. Without a session the routes answer 401 and the app shows `SignInView`.
+- **Sign-in.** Google, or an address and a password, chosen through a personal link. The page stretches the password before sending it (`src/core/password.ts`). Only invited addresses. Without a session the routes answer 401 and the app shows `SignInView`.
 - **Spaces.** Every row belongs to a space, and an account opens one space. Accounts with the same space share everything in it.
 - **Several devices.** The app asks every 10 seconds whether the version of its space changed.
 

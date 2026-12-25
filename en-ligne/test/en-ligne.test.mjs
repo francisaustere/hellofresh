@@ -1,7 +1,7 @@
 // Le programme en ligne, avec une base d'essai et un faux Google. Lancer : npm test
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { after, before, beforeEach, test } from 'node:test'
 import { build } from 'esbuild'
 import { convertV4MiniflareOptions, Miniflare, Response } from 'miniflare'
@@ -36,7 +36,8 @@ before(async () => {
     },
   }))
   db = await miniflare.getD1Database('DB')
-  const sql = readFileSync(new URL('../migrations/0001_spaces.sql', import.meta.url), 'utf8').replace(/--.*$/gm, '')
+  const folder = new URL('../migrations/', import.meta.url)
+  const sql = readdirSync(folder).sort().map((name) => readFileSync(new URL(name, folder), 'utf8')).join('\n').replace(/--.*$/gm, '')
   for (const statement of sql.split(';').filter((part) => part.trim())) await db.prepare(statement).run()
 })
 after(() => miniflare.dispose())
@@ -112,18 +113,61 @@ test("une adresse déjà liée à un compte Google n'accepte pas un autre compte
   assert.equal((await signIn(PAPA)).location, '/')
 })
 
-test('un lien personnel marche une fois, sans Google', async () => {
-  const addLink = (token, expiresIn) => db.prepare('INSERT INTO links VALUES (?, ?, unixepoch() + ?)')
-    .bind(createHash('sha256').update(token).digest('base64url'), MAMAN, expiresIn).run()
-  await addLink('bon', 60)
-  await addLink('perime', -1)
-  for (const token of ['faux', 'perime', '', null, 3]) assert.equal((await post('/api/login/link', { token })).status, 400, String(token))
-  assert.equal((await post('/api/login/link', { token: 'bon' }, null, { Origin: 'https://evil.test' })).status, 403)
+const keyOf = (password) => createHash('sha256').update(password).digest('base64url')
+const addLink = (token, email, expiresIn = 60) => db.prepare('INSERT INTO links VALUES (?, ?, unixepoch() + ?)').bind(keyOf(token), email, expiresIn).run()
+const choose = (token, email, password) => post('/api/login/choose-password', { token, email, key: keyOf(password) })
+const enter = (email, password) => post('/api/login/password', { email, key: keyOf(password) })
+const cookieOf = ({ response }) => cookiesOf(response)[0]?.split(';')[0]
 
-  const { response } = await post('/api/login/link', { token: 'bon' })
-  const cookie = cookiesOf(response)[0].split(';')[0]
+test('un lien sert une fois à choisir son mot de passe, sans Google', async () => {
+  await addLink('bon', MAMAN)
+  await addLink('perime', MAMAN, -1)
+  for (const token of ['faux', 'perime', '', null, 3]) assert.equal((await choose(token, MAMAN, 'secret')).status, 400, String(token))
+  // Une erreur d'adresse n'use pas le lien, et le lien de maman ne change pas le mot de passe de papa
+  assert.equal((await choose('bon', PAPA, 'secret')).status, 400)
+  assert.equal((await post('/api/login/choose-password', { token: 'bon', email: MAMAN, key: 'court' })).status, 400)
+
+  const cookie = cookieOf(await choose('bon', ' Maman@Example.com ', 'secret'))
   assert.deepEqual((await post('/api/load-data', {}, cookie)).account, { email: MAMAN, space: 'parents' })
-  assert.equal((await post('/api/login/link', { token: 'bon' })).status, 400)
+  assert.equal((await choose('bon', MAMAN, 'autre')).status, 400)
+  assert.equal((await db.prepare('SELECT password_hash FROM accounts WHERE email = ?').bind(MAMAN).first('password_hash')), keyOf(keyOf('secret')))
+})
+
+test("on entre avec son adresse et son mot de passe, sur autant d'appareils qu'on veut", async () => {
+  await addLink('bon', MAMAN)
+  await choose('bon', MAMAN, 'secret')
+  for (const email of [MAMAN, 'MAMAN@example.com']) {
+    assert.equal((await post('/api/load-data', {}, cookieOf(await enter(email, 'secret')))).account.email, MAMAN)
+  }
+  const wrong = await enter(MAMAN, 'faux')
+  const unknown = await enter('inconnu@example.com', 'secret')
+  const withoutPassword = await enter(PAPA, 'secret')
+  assert.deepEqual([wrong.status, wrong.error, cookieOf(wrong)], [400, 'Adresse ou mot de passe incorrect.', undefined])
+  assert.deepEqual([unknown.error, withoutPassword.error], [wrong.error, wrong.error])
+  for (const body of [{}, { email: MAMAN }, { email: 3, key: keyOf('secret') }, { email: MAMAN, key: null }]) assert.equal((await post('/api/login/password', body)).status, 400)
+  assert.equal((await post('/api/login/password', { email: MAMAN, key: keyOf('secret') }, null, { Origin: 'https://evil.test' })).status, 403)
+})
+
+test('on ne devine pas un mot de passe en essayant beaucoup', async () => {
+  await addLink('un', MAMAN)
+  await choose('un', MAMAN, 'secret')
+  const answers = await Promise.all(Array.from({ length: 12 }, () => enter(MAMAN, 'faux')))
+  assert.deepEqual(answers.map(({ status }) => status).sort(), [...Array(10).fill(400), 429, 429])
+  assert.equal((await enter(MAMAN, 'secret')).status, 429)
+  await db.prepare('UPDATE accounts SET tries_since = tries_since - 3601').run()
+  assert.equal((await enter(MAMAN, 'secret')).status, 200)
+})
+
+test('un nouveau mot de passe ferme les autres appareils', async () => {
+  await addLink('un', MAMAN)
+  await addLink('deux', MAMAN)
+  const before = cookieOf(await choose('un', MAMAN, 'secret'))
+  const papa = await signIn(PAPA)
+  const now = cookieOf(await choose('deux', MAMAN, 'nouveau'))
+  assert.equal((await post('/api/load-data', {}, before)).status, 401)
+  assert.equal((await post('/api/load-data', {}, now)).status, 200)
+  assert.equal((await post('/api/load-data', {}, papa.cookie)).status, 200)
+  assert.equal((await enter(MAMAN, 'secret')).status, 400)
 })
 
 test('rien ne sort sans connexion, ni pour un autre site', async () => {

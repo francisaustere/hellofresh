@@ -15,12 +15,12 @@
       "binding": "DB",
       "database_name": "nos-fiches",
       // Donné par « wrangler d1 create » (README, étape 2). Ce n'est pas un secret.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "21138072-0f85-4ddc-a1a0-5abd4e4251a0",
       "migrations_dir": "migrations"
     }
   ],
   "vars": {
-    // Donné par Google (README, étape 3). Ce n'est pas un secret. Le code secret, lui, ne va jamais ici.
-    "GOOGLE_CLIENT_ID": ""
+    // Donné par Google (README, étape 4). Ce n'est pas un secret. Le code secret, lui, ne va jamais ici.
+    "GOOGLE_CLIENT_ID": "217882913208-sa8qva31smtmplj5nh72eq3vgmjltv62.apps.googleusercontent.com"
   }
 }
