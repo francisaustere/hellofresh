@@ -66,9 +66,12 @@ async function readIdentity(code: string, verifier: string, url: URL, env: Env):
 async function findInvited({ sub, email }: GoogleIdentity, env: Env): Promise<string | null> {
   const known = await env.DB.prepare("SELECT email FROM accounts WHERE google_id = ?").bind(sub).first<string>("email");
   if (known) return known;
-  return env.DB.prepare("UPDATE accounts SET google_id = ? WHERE email = ? AND google_id IS NULL RETURNING email")
+  // Google proves who they are, "Créer un compte" does not: a password chosen there by someone else stops working
+  const invited = await env.DB.prepare("UPDATE accounts SET google_id = ?, password_hash = NULL WHERE email = ? AND google_id IS NULL RETURNING email")
     .bind(sub, email.toLowerCase())
     .first<string>("email");
+  if (invited) await env.DB.prepare("DELETE FROM sessions WHERE email = ?").bind(invited).run();
+  return invited;
 }
 
 /** Google sends the person back here. */

@@ -32,6 +32,12 @@ export async function signInWithPassword(email: string, password: string): Promi
   location.replace("/");
 }
 
+/** First sign-in of an invited address, with the password they choose. Throws when it is not invited or already has an account. */
+export async function createAccount(email: string, password: string): Promise<void> {
+  await post("/api/login/create-account", z.object({}), { email, key: await stretchPassword(email, password) });
+  location.replace("/");
+}
+
 /** Saves the chosen password and signs in, then opens the app. Throws when the link was used, is too old or is for another address. */
 export async function choosePassword(token: string, email: string, password: string): Promise<void> {
   await post("/api/login/choose-password", z.object({}), { token, email, key: await stretchPassword(email, password) });

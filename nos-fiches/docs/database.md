@@ -28,7 +28,7 @@ Whole values written by earlier versions are still read, then the small pieces o
 
 In `../en-ligne/` (Cloudflare Worker and D1), deployed on 2026-12-25. Only François deploys, following `en-ligne/README.md`. It serves `dist/` and answers the same two routes, with three differences:
 
-- **Sign-in.** Google, or an address and a password, chosen through a personal link. The page stretches the password before sending it (`src/core/password.ts`). Only invited addresses. Without a session the routes answer 401 and the app shows `SignInView`.
+- **Sign-in.** Google, or an address and a password, chosen with "Créer un compte" (once per invited address) or through a personal link. The page stretches the password before sending it (`src/core/password.ts`). Only invited addresses. Without a session the routes answer 401 and the app shows `SignInView`.
 - **Spaces.** Every row belongs to a space, and an account opens one space. Accounts with the same space share everything in it.
 - **Several devices.** The app asks every 10 seconds whether the version of its space changed.
 

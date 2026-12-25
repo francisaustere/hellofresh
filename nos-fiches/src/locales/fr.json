@@ -88,10 +88,16 @@
     "password": "Mot de passe",
     "showPassword": "Afficher le mot de passe",
     "submit": "Se connecter",
+    "newPassword": "Votre mot de passe (8 caractères ou plus)",
     "forgotten": "Mot de passe oublié ? Demandez un lien à François.",
+    "toCreate": "Créer un compte",
+    "toSignIn": "J'ai déjà un compte",
+    "create": {
+      "intro": "Entrez votre adresse e-mail et choisissez votre mot de passe.",
+      "submit": "Créer mon compte"
+    },
     "choose": {
       "intro": "Bienvenue. Entrez votre adresse e-mail et choisissez votre mot de passe.",
-      "password": "Votre mot de passe (8 caractères ou plus)",
       "submit": "Enregistrer et me connecter"
     },
     "outcome": {

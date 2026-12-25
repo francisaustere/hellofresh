@@ -35,6 +35,26 @@ export async function signInWithPassword(body: JsonRecord, env: Env): Promise<st
 }
 
 /**
+ * First password of an invited address, chosen on the sign-in page. Returns the session cookie.
+ * Nothing proves that the address is theirs: only open while the account was never used. Later, a personal link is needed.
+ */
+export async function createAccount(body: JsonRecord, env: Env): Promise<string> {
+  const { email, key } = readCredentials(body);
+  const created = await env.DB.prepare(`
+    UPDATE accounts SET password_hash = ?, tries = 0
+    WHERE email = ? AND password_hash IS NULL AND google_id IS NULL
+    RETURNING email
+  `).bind(await sha256(key), email).first();
+  if (created) return openSession(env, email);
+
+  const account = await env.DB.prepare("SELECT google_id AS googleId FROM accounts WHERE email = ?").bind(email).first<{ googleId: string | null }>();
+  if (!account) throw new RequestError("Cette adresse n'est pas autorisée. Demandez à François.", 403);
+  throw new RequestError(account.googleId
+    ? "Cette adresse a déjà un compte. Utilisez le bouton « Se connecter avec Google »."
+    : "Cette adresse a déjà un compte. Connectez-vous avec votre mot de passe.", 409);
+}
+
+/**
  * Sets the password of an invited address, with a personal link made by `npm run compte -- lien`. The link works once.
  * Signs out the other devices of this account: a new password is also the answer to a stolen one.
  * Returns the session cookie.

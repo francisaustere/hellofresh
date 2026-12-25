@@ -148,6 +148,38 @@ test("on entre avec son adresse et son mot de passe, sur autant d'appareils qu'o
   assert.equal((await post('/api/login/password', { email: MAMAN, key: keyOf('secret') }, null, { Origin: 'https://evil.test' })).status, 403)
 })
 
+const create = (email, password) => post('/api/login/create-account', { email, key: keyOf(password) })
+
+test('une adresse autorisée crée son compte une seule fois, les autres non', async () => {
+  const created = await create(' Maman@Example.com', 'secret')
+  assert.deepEqual((await post('/api/load-data', {}, cookieOf(created))).account, { email: MAMAN, space: 'parents' })
+  assert.equal((await enter(MAMAN, 'secret')).status, 200)
+
+  // Quelqu'un d'autre ne peut pas reprendre le compte
+  assert.equal((await create(MAMAN, 'voleur')).status, 409)
+  assert.equal((await enter(MAMAN, 'voleur')).status, 400)
+  await signIn(PAPA)
+  const withGoogle = await create(PAPA, 'voleur')
+  assert.deepEqual([withGoogle.status, cookieOf(withGoogle)], [409, undefined])
+  assert.match(withGoogle.error, /Google/)
+
+  const stranger = await create('inconnu@example.com', 'secret')
+  assert.deepEqual([stranger.status, cookieOf(stranger)], [403, undefined])
+  assert.equal(await db.prepare('SELECT count(*) AS n FROM accounts').first('n'), 3)
+  assert.equal((await post('/api/login/create-account', { email: AUTRE, key: keyOf('x') }, null, { Origin: 'https://evil.test' })).status, 403)
+})
+
+test("un compte créé par quelqu'un d'autre se ferme quand la vraie personne vient avec Google", async () => {
+  const thief = cookieOf(await create(PAPA, 'voleur'))
+  const { cookie } = await signIn(PAPA)
+  assert.equal((await post('/api/load-data', {}, thief)).status, 401)
+  assert.equal((await enter(PAPA, 'voleur')).status, 400)
+  assert.equal((await post('/api/load-data', {}, cookie)).status, 200)
+  // Et la fois suivante ne ferme pas ses propres appareils
+  await signIn(PAPA)
+  assert.equal((await post('/api/load-data', {}, cookie)).status, 200)
+})
+
 test('on ne devine pas un mot de passe en essayant beaucoup', async () => {
   await addLink('un', MAMAN)
   await choose('un', MAMAN, 'secret')
