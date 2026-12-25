@@ -19,6 +19,8 @@ create table public.recipe_notes (
   recipe_id text not null,
   comment text,
   hidden boolean not null default false,
+  stars smallint check (stars between 0 and 5),
+  cooked integer check (cooked >= 0),
   rating smallint check (rating between 0 and 5),
   updated_at timestamptz not null default now(),
   updated_by uuid references auth.users (id) default auth.uid(),

@@ -57,12 +57,12 @@ import ToastMessage from "@/components/ui/ToastMessage.vue";
 import { useAppActor, useCurrentRecipe } from "@/composables/useAppActor";
 import { useGSAP } from "@/composables/useGSAP";
 import { useHashRoute } from "@/composables/useHashRoute";
-import { usePreferences } from "@/composables/usePreferences";
+import { useBasket } from "@/composables/useBasket";
 
 const { t } = useI18n();
 const app = useAppActor();
 const gsap = useGSAP();
-const { pruneCart } = usePreferences();
+const { prune } = useBasket();
 useHashRoute();
 
 const isLoading = useSelector(app, (snapshot) => snapshot.matches("loading"));
@@ -73,9 +73,9 @@ const isSheetOpen = useSelector(app, (snapshot) => snapshot.matches({ ready: { s
 const catalog = useSelector(app, (snapshot) => snapshot.context.catalog);
 const recipe = useCurrentRecipe();
 
-// Recipes removed from the data since the last visit leave the basket
+// Recipes removed from the data since the last visit leave the basket, with their ticks
 watch(catalog, (loaded) => {
-  if (loaded) pruneCart((id) => loaded.has(id));
+  if (loaded) prune();
 });
 
 function onFadeEnter(element: Element, done: () => void): void {

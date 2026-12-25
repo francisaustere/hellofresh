@@ -7,11 +7,11 @@
         :options="options" />
     </div>
 
-    <div class="Label mb-1">{{ t("recipe.inBox", { count: currentServings }) }}</div>
+    <div class="Label mb-1">{{ t("recipe.inBox", { count: servings }) }}</div>
     <IngredientRows
       :recipe="recipe"
       :ingredients="shipped"
-      :servings="currentServings"
+      :servings="servings"
       :shared-keys="sharedKeys" />
 
     <template v-if="pantry.length">
@@ -19,7 +19,7 @@
       <IngredientRows
         :recipe="recipe"
         :ingredients="pantry"
-        :servings="currentServings" />
+        :servings="servings" />
     </template>
 
     <div
@@ -43,17 +43,15 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import ServingsPicker from "@/components/ui/ServingsPicker.vue";
 import IngredientRows from "@/components/recipe/IngredientRows.vue";
-import { usePreferences } from "@/composables/usePreferences";
 import type { Recipe } from "@/engine/recipe.schema";
-import { resolveServings, servingOptions } from "@/engine/quantity.utils";
+import { servingOptions } from "@/engine/quantity.utils";
 
 const props = defineProps<{ recipe: Recipe, sharedKeys: Set<string> }>();
+const servings = defineModel<number>("servings", { required: true });
 
 const { t } = useI18n();
-const { servings } = usePreferences();
 
 const options = computed(() => servingOptions(props.recipe));
-const currentServings = computed(() => resolveServings(props.recipe, servings.value));
 const shipped = computed(() => props.recipe.ingredients.filter((ingredient) => ingredient.shipped));
 const pantry = computed(() => props.recipe.ingredients.filter((ingredient) => !ingredient.shipped));
 </script>

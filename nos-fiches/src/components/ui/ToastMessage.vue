@@ -2,7 +2,7 @@
   <div
     v-if="toast"
     :key="toast.id"
-    class="ToastMessage fixed left-1/2 z-50 flex -translate-x-1/2 items-center gap-3.5 rounded-full bg-ink py-2.5 pr-2.5 pl-[18px] text-bg shadow-card"
+    class="ToastMessage fixed left-1/2 z-[70] flex -translate-x-1/2 items-center gap-3.5 rounded-full bg-ink py-2.5 pr-2.5 pl-[18px] text-bg shadow-card"
     role="status">
     <span>{{ toast.text }}</span>
     <button

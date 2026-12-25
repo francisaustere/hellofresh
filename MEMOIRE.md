@@ -11,7 +11,9 @@ Ce que l'agent qui aide papa doit savoir d'une session à l'autre. À lire au d�
 
 ## Décisions
 
-- 2026-12-25 : papa ne veut que ses recettes dans son site, pas celles de François. Le site de François a été retiré de `papamaman`. Ne jamais y ajouter une recette qui ne vient ni des livraisons des parents ni d'un import de papa.
+- 2026-12-25 : **ne pas toucher aux saisons ni au tableau de rayons de papa** (fichier CSV des ingrédients), même quand un classement semble faux (courge, courgette…). C'est son tableau, il le corrige lui-même.
+- 2026-12-25 : relecture complète du code par François. Les étoiles et « reproduite » sont rangées à un seul endroit (les notes), les 16 recettes importées ont été relues depuis HelloFresh. Détail dans HANDOFF.md, « Ce qui a changé après la version de papa ».
+- 2026-12-25 : papa ne veut que ses recettes dans son site, pas celles de François. Le site de François a été retiré de `papamaman`. Ne jamais y ajouter une recette qui ne vient ni des livraisons des parents ni d'un import de papa. Exception : 4 recettes de François, bonnes pour le cœur, ajoutées à sa demande le même jour (0 commande). Si papa n'en veut pas, il les retire avec le bouton de la fiche.
 - 2026-12-25 : la version de papa (zip du 25 décembre) remplace celle de François sur `papamaman`. Les deux décisions du 8 novembre sur les étoiles et la saison ne sont plus valables : deux rangées d'étoiles (« Note Perso » et « Fréquence »), boutons sur les cartes, plusieurs saisons par recette.
 - 2026-12-25 : une recette importée n'a jamais un badge « cœur » vert par défaut. Elle est évaluée par `scripts/heart.mjs`, ou marquée « Pas encore évalué ».
 - 2026-11-08 : François a repris le travail d'Aider de papa sur `papamaman` (saison, note perso, « reproduite », tri, filtre saison, « Tout retirer », partage de la liste). Le dossier local de papa doit être remis d'aplomb une fois (HANDOFF.md, « Remettre le dossier de papa d'aplomb »).
@@ -21,4 +23,4 @@ Ce que l'agent qui aide papa doit savoir d'une session à l'autre. À lire au d�
 ## En cours
 
 - Remettre le dossier de papa d'aplomb (HANDOFF.md, version de décembre) : à faire à sa prochaine session.
-- Corriger ce qui est listé dans HANDOFF.md, « Connu, pas encore corrigé ».
+- À discuter avec François : garder les notes dans une base de données plutôt que dans le navigateur, puis mettre l'app en ligne.

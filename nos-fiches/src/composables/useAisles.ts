@@ -1,0 +1,65 @@
+import { computed, type ComputedRef } from "vue";
+import { useLocalStorage } from "@vueuse/core";
+import { aisleKey, createAisleFinder, listAisles, type Aisle, type AisleFinder, type AisleMap } from "@/engine/aisle.utils";
+import type { Recipe } from "@/engine/recipe.schema";
+import { recipeSeasons, type SeasonName } from "@/engine/season.utils";
+
+const aisles = useLocalStorage<AisleMap>("store-mapping", {});
+// Aisles chosen one by one in earlier versions; new choices go straight to `aisles`
+const customTypes = useLocalStorage<Record<string, string>>("ingredient-custom-types", {});
+
+const allAisles = computed<AisleMap>(() => {
+  const known = Object.values(aisles.value);
+  const custom = Object.entries(customTypes.value).flatMap(([name, category]) => {
+    const order = known.find((aisle) => aisle.category === category)?.order;
+    return order ? [[name, { category, order }] as const] : [];
+  });
+  return { ...Object.fromEntries(custom), ...aisles.value };
+});
+const hasAisles = computed(() => Object.keys(allAisles.value).length > 0);
+const findAisle = computed(() => createAisleFinder(allAisles.value));
+const choices = computed(() => listAisles(allAisles.value));
+
+// Read by every card of the gallery: worked out once per recipe, again when the aisles change.
+const seasonCache = computed(() => ({
+  finder: hasAisles.value ? findAisle.value : null,
+  byId: new Map<string, SeasonName[]>(),
+}));
+
+export type UseAislesReturn = {
+  aisles: ComputedRef<AisleMap>,
+  hasAisles: ComputedRef<boolean>,
+  /** Distinct aisles, to choose one for a new product. */
+  choices: ComputedRef<Aisle[]>,
+  findAisle: ComputedRef<AisleFinder>,
+  seasonsOf: (recipe: Recipe) => SeasonName[],
+  /** Replaces all the aisles. Returns a function that puts the previous ones back. */
+  replaceAisles: (next: AisleMap) => () => void,
+  setAisle: (name: string, aisle: Aisle) => void,
+};
+
+/** The parents' store: which aisle each product is in, and its seasons. */
+export function useAisles(): UseAislesReturn {
+  const seasonsOf = (recipe: Recipe): SeasonName[] => {
+    const { finder, byId } = seasonCache.value;
+    const seasons = byId.get(recipe.id) ?? recipeSeasons(recipe, finder);
+    byId.set(recipe.id, seasons);
+    return seasons;
+  };
+
+  const replaceAisles = (next: AisleMap): (() => void) => {
+    const previous = { aisles: aisles.value, customTypes: customTypes.value };
+    aisles.value = next;
+    customTypes.value = {};
+    return () => {
+      aisles.value = previous.aisles;
+      customTypes.value = previous.customTypes;
+    };
+  };
+
+  const setAisle = (name: string, { category, order }: Aisle): void => {
+    aisles.value = { ...aisles.value, [aisleKey(name)]: { category, order } };
+  };
+
+  return { aisles: allAisles, hasAisles, choices, findAisle, seasonsOf, replaceAisles, setAisle };
+}

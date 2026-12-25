@@ -37,7 +37,6 @@
           @input="app.send({ type: 'SET_QUERY', query: ($event.target as HTMLInputElement).value })">
       </label>
 
-      <!-- Groupe contenant le bouton Panier et le bouton Vider -->
       <div class="flex items-center gap-2">
         <button
           type="button"
@@ -65,18 +64,15 @@
               r="1.4" />
           </svg>
           <span class="max-[560px]:hidden">{{ t("header.cart") }}</span>
-          <span class="min-w-[22px] rounded-full bg-hi px-1.5 text-center text-[13px] text-hi-on tabular-nums">{{ cart.length }}</span>
+          <span class="min-w-[22px] rounded-full bg-hi px-1.5 text-center text-[13px] text-hi-on tabular-nums">{{ recipes.length }}</span>
         </button>
 
-        <!-- Bouton Vider le panier avec confirmation -->
         <button
-          v-if="cart.length > 0"
+          v-if="recipes.length"
           type="button"
-          class="flex items-center justify-center rounded-full bg-chip px-3 py-2.5 text-xs font-semibold text-muted hover:text-text hover:bg-surface border border-line whitespace-nowrap transition"
-          title="Vider le panier"
-          @click="confirmClearCart">
-          🗑️ Vider
-        </button>
+          class="py-2.5 text-sm text-muted underline"
+          :aria-label="t('header.clearLabel')"
+          @click="clearBasket">{{ t("header.clear") }}</button>
       </div>
     </div>
   </header>
@@ -86,20 +82,18 @@
 import { useI18n } from "vue-i18n";
 import { useSelector } from "@xstate/vue";
 import { useAppActor } from "@/composables/useAppActor";
-import { usePreferences } from "@/composables/usePreferences";
+import { useBasket } from "@/composables/useBasket";
+import { useToast } from "@/composables/useToast";
 
 const { t } = useI18n();
 const app = useAppActor();
-const { cart, clearIngredientAdjustments } = usePreferences();
+const { recipes, clear } = useBasket();
+const { showToast } = useToast();
 
 const query = useSelector(app, (snapshot) => snapshot.context.query);
 
-function confirmClearCart() {
-  const confirmed = window.confirm("Voulez-vous vraiment vider tout le panier ?");
-  if (confirmed) {
-    cart.value = [];
-    clearIngredientAdjustments();
-  }
+function clearBasket(): void {
+  showToast(t("header.cleared"), clear());
 }
 </script>
 

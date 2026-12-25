@@ -44,6 +44,8 @@ export type UseNotesReturn = {
   noteOf: (id: string) => Partial<RecipeNote>,
   isHidden: (id: string) => boolean,
   saveNote: (id: string, patch: RecipeNotePatch) => void,
+  addCooked: (id: string, delta: number) => void,
+  importNotes: (incoming: NotesMap) => void,
 };
 
 export function useNotes(): UseNotesReturn {
@@ -71,11 +73,21 @@ export function useNotes(): UseNotesReturn {
     });
   };
 
+  const addCooked = (id: string, delta: number): void => {
+    saveNote(id, { cooked: Math.max(0, (noteOf(id).cooked ?? 0) + delta) });
+  };
+
+  const importNotes = (incoming: NotesMap): void => {
+    for (const [id, note] of Object.entries(incoming)) saveNote(id, note);
+  };
+
   return {
     notes,
     isShared: computed(() => repository.isShared),
     noteOf,
     isHidden,
     saveNote,
+    addCooked,
+    importNotes,
   };
 }

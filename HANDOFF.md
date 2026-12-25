@@ -116,7 +116,7 @@ npm run dev
 
 - **Tes mots sur les plats** (« Notre mot sur ce plat ») et les fiches que tu retires sont gardés **dans ton navigateur, sur cet ordinateur**. Ils ne vont pas sur le téléphone. Utilise toujours le même navigateur, et n'efface pas son historique « avec les données des sites », sinon ils disparaissent.
 - Ta note perso (les étoiles) et ton compteur « reproduite » sont gardés au même endroit.
-- Pour en faire une copie de secours : « Courses », puis « Param Magasin », puis « Exporter ingrédients (CSV) + Sauvegarde notes (JSON) ». Garde ces fichiers en dehors du dossier du site.
+- Pour en faire une copie de secours : « Courses », puis « Param Magasin », puis « Sauvegarder les rayons et les notes ». Ça crée deux fichiers. Garde-les en dehors du dossier du site. Pour les reprendre, c'est au même endroit : « Charger… ».
 - La liste de courses et le nombre de personnes sont gardés de la même façon.
 - Le site ne marche que sur cet ordinateur, et seulement quand le Terminal le fait tourner. Pour l'avoir aussi sur le téléphone, il faudrait le mettre en ligne : demande à François.
 - Si quelque chose bloque, copie le message affiché dans le Terminal et donne-le à Claude ou à François.
@@ -139,32 +139,32 @@ Papa n'est pas informaticien : il ne connaît ni le Terminal, ni Node, ni npm, n
 
 ### Remettre le dossier de papa d'aplomb (à faire une fois, après le 25 décembre 2026)
 
-Le 25 décembre 2026, papa a envoyé sa version du site à François dans un zip. **C'est elle qui est maintenant sur `papamaman`** : elle remplace la reprise que François avait faite en novembre. Une seule chose a changé : les badges « cœur » des recettes importées (voir « Ce qui est fait »). Le dossier local de papa n'est pas relié à cette version : `git pull` peut donc refuser de marcher.
+Le 25 décembre 2026, papa a envoyé sa version du site à François dans un zip. **C'est elle qui est maintenant sur `papamaman`** : elle remplace la reprise que François avait faite en novembre. François l'a ensuite relue et corrigée, sans retirer de fonction ni toucher à son tableau de rayons (voir « Ce qui a changé après la version de papa »). Le dossier local de papa n'est pas relié à cette version : `git pull` peut donc refuser de marcher.
 
 Avec lui, une étape à la fois, dans le dossier du site :
 
 1. Explique-lui ce qui va se passer : on met son dossier actuel de côté, sans rien effacer, puis on récupère la même version depuis GitHub.
-2. Fais-lui faire une sauvegarde de ses notes et de ses rayons depuis le site (« Courses » → « Param Magasin » → « Exporter ingrédients (CSV) + Sauvegarde notes (JSON) »), rangée hors du dossier du site.
+2. Fais-lui faire une sauvegarde de ses notes et de ses rayons depuis le site (« Courses » → « Param Magasin » → « Exporter ingrédients (CSV) + Sauvegarde notes (JSON) »), rangée hors du dossier du site. C'est le nom du bouton dans son ancienne version ; dans la nouvelle, il s'appelle « Sauvegarder les rayons et les notes ».
 3. Demande-lui s'il a importé des recettes ou modifié le site **après le 25 décembre 2026 à 11 h**. Si oui, arrête-toi : il doit d'abord l'envoyer à François, sinon ces ajouts ne seront plus dans le site.
 4. `git status`. Si Git répond que ce n'est pas un dépôt, ne force rien : renomme le dossier (par exemple en ajoutant `-ancien`) et reprends l'étape 4 de la partie 1.
 5. `git fetch origin`
 6. `git branch papa-sauvegarde-decembre` : ses commits locaux restent accessibles sur cette branche.
 7. `git stash push --include-untracked -m "dossier de papa avant mise à jour"` : ses changements non commités sont rangés, pas supprimés.
 8. `git reset --hard origin/papamaman` : le dossier devient identique à GitHub.
-9. `npm run dev` : vérifie avec lui que le site s'ouvre avec 495 recettes et qu'il retrouve ses étoiles, ses compteurs et ses rayons. Ils sont dans le navigateur, pas dans le dossier, donc ils ne bougent pas s'il garde le même navigateur et la même adresse (`http://localhost:5173`). Sinon : « Param Magasin » → importer les deux fichiers de l'étape 2.
+9. `npm run dev` : vérifie avec lui que le site s'ouvre avec 499 recettes et qu'il retrouve ses étoiles, ses compteurs et ses rayons. Ils sont dans le navigateur, pas dans le dossier, donc ils ne bougent pas s'il garde le même navigateur et la même adresse (`http://localhost:5173`). Sinon : « Param Magasin » → charger les deux fichiers de l'étape 2.
 
 ### Comment bien travailler sur ce projet
 
 Ce qui a coincé jusqu'ici, à ne pas refaire :
 
 - **Choisis un modèle capable.** Un modèle local de 3 ou 7 milliards de paramètres (qwen2.5, qwen2.5-coder) ne tient pas ce code en tête. Il invente des fichiers (`path/to/Recipe.js`) et des champs qui n'existent pas (`recipe.season`), et il rend du code qui ne compile pas. Utilise Claude Code (partie 1), ou Aider avec un modèle Claude via l'API Anthropic. Si papa tient à un modèle local, limite-le à de petites demandes très précises et vérifie tout.
-- **Lis avant d'écrire.** `nos-fiches/CLAUDE.md` contient les règles, quel que soit l'outil (Claude Code, Aider, AiderDesk). Avant de toucher un composant, lis-le en entier, ainsi que les composables qu'il utilise (`useNotes`, `usePreferences`, `useAppActor`).
-- **Une donnée gardée = un champ du schéma.** Ce que papa saisit (mot, étoiles, compteur) va dans `RecipeNote` (`src/core/notes/RecipeNote.ts`) et passe par `saveNote`. Ajoute chaque nouveau champ au schéma. Les étoiles et « reproduite » sont aujourd'hui enregistrées deux fois (notes, et clés `recipe-star-overrides` / `recipe-cooked-overrides`) : c'est à simplifier un jour, pas à reproduire.
+- **Lis avant d'écrire.** `nos-fiches/CLAUDE.md` contient les règles, quel que soit l'outil (Claude Code, Aider, AiderDesk). Avant de toucher un composant, lis-le en entier, ainsi que les composables qu'il utilise (`useNotes`, `useBasket`, `useAisles`, `useAppActor`).
+- **Une donnée gardée = un champ du schéma.** Ce que papa saisit (mot, étoiles, compteur) va dans `RecipeNote` (`src/core/notes/RecipeNote.ts`) et passe par `saveNote`. Ajoute chaque nouveau champ au schéma. Pas de deuxième clé localStorage pour la même chose : les étoiles et « reproduite » ont été enregistrées deux fois pendant un temps, et les deux listes ne disaient plus la même chose.
 - **Une logique, un seul endroit.** Les calculs vont dans `src/engine/` (sans Vue) et ne sont jamais copiés d'un composant à l'autre. Exemple : la saison est calculée dans `engine/season.utils.ts`.
 - **Tous les textes dans `src/locales/fr.json`**, via `t()`. **Les couleurs du thème** (`text-muted`, `bg-surface`, `text-accent`…), jamais `text-black` ni `green-700` : sinon le texte disparaît en mode sombre.
 - **Ce qu'on clique reste un `<button>`**, pour le clavier et le lecteur d'écran.
 - **Git est la sauvegarde.** Pas de copies `Fichier.vue.txt` dans `src/` : on fait un commit par petite étape qui marche, avec un message clair en français. Pour revenir en arrière : `git restore <fichier>` (avant commit) ou `git revert` (après). Avec Aider, chaque modification est commitée automatiquement : relis le commit, et annule-le avec `/undo` s'il est faux.
-- **Vérifie avant de dire « c'est fait »** : dans `nos-fiches/`, `npm run type-check && npm run lint && npm run build`, puis teste dans le navigateur sur ordinateur et en largeur téléphone. Aujourd'hui le type-check a déjà 15 erreurs (voir « Connu, pas encore corrigé ») : n'en ajoute pas.
+- **Vérifie avant de dire « c'est fait »** : dans `nos-fiches/`, `npm run type-check && npm run lint && npm run build`, puis teste dans le navigateur sur ordinateur et en largeur téléphone. Les trois commandes passent sans erreur ni avertissement : garde-les ainsi.
 - **Identité Git** : les commits de papa étaient signés « Your Name <you@example.com> ». Règle `git config user.name` avec un nom qu'il choisit. Le dépôt est public, donc pas d'adresse e-mail personnelle : laisse l'adresse par défaut, ou utilise l'adresse « noreply » de GitHub s'il a un compte.
 - **Transmettre son travail à François.** Papa n'a pas les droits pour pousser sur GitHub. Ne lui fais créer ni compte ni jeton sans l'accord de François. Quand une modification est prête et vérifiée, crée des fichiers de patch avec `git format-patch origin/papamaman -o ../pour-francois`, et aide-le à les envoyer à François par e-mail. Si François l'ajoute un jour au dépôt, pousse sur une branche `papa/<sujet>`, jamais directement sur `papamaman`.
 
@@ -186,17 +186,24 @@ Le fichier **`MEMOIRE.md`**, à la racine, est ta mémoire pour ce projet : ce q
 
 - `nos-fiches/` : le site en Vue 3 + TypeScript strict + Vite + Tailwind 4 + XState + GSAP + vue-i18n + zod. Toutes les fonctions de l'ancien artefact y sont : galerie (recettes les plus commandées d'abord, recherche, filtres), fiche (badge cœur et remplacements, mot sur le plat, ingrédients selon le nombre de personnes, étapes, recettes avec les mêmes courses), mode cuisine pas à pas, liste de courses fusionnée, retrait d'une fiche avec annulation, liens directs `#r-<id>`.
 - **Version de papa du 25 décembre 2026** :
-  - **Importer une recette** depuis un lien HelloFresh ou une page `.html` enregistrée (en haut de la galerie). Le serveur de `npm run dev` fait le travail (`/api/import-recipe` dans `vite.config.ts`, puis `scripts/import-recipe.mjs`) : il écrit dans `../site-parents/data.json`, range la photo dans `img/imports/`, puis lance `sync-data`. Ça ne marche donc pas sur un site mis en ligne.
+  - **Importer une recette** depuis un lien HelloFresh ou une page `.html` enregistrée (en haut de la galerie). Le serveur de `npm run dev` fait le travail (`scripts/dev-api.mjs`, puis `scripts/import-recipe.mjs`) : il lit les données HelloFresh de la page (quantités pour 1 à 6 personnes, allergènes, ustensiles), écrit dans `../site-parents/data.json`, range la photo dans `img/imports/`, puis copie le tout dans l'app. Réimporter une recette la met à jour en gardant ses commandes et ses photos. Seuls un lien de recette hellofresh.fr ou un fichier `.html` sont acceptés. Ça ne marche donc pas sur un site mis en ligne.
   - **Badge « cœur » des recettes importées** : l'import applique les règles de `../scripts/heart.mjs` avec le sel et les graisses saturées donnés par la page. S'il manque une de ces valeurs, le badge est **« Pas encore évalué »** (gris, niveau `unknown`), **jamais vert par défaut**. À garder absolument.
   - **Deux rangées d'étoiles** : « Note Perso » (celle de papa) et « Fréquence » (commandes + reproduite). Boutons − / + pour « reproduite » sur les cartes.
-  - **Saisons** : une recette peut en avoir plusieurs (`engine/season.utils.ts`). Bouton « Saison » : Multi-saisons, Liste complète, Printemps, Été, Automne, Hiver. La colonne « Saison » du fichier de rayons est prise en compte.
+  - **Saisons** : une recette peut en avoir plusieurs (`engine/season.utils.ts`). Bouton « Saison » : Multi-saisons, Liste complète, Printemps, Été, Automne, Hiver. **Les saisons viennent du tableau de rayons de papa (colonne « Saison ») : c'est lui qui décide. Ne rien y corriger ni y deviner**, même si « courge » ou « courgette » semble mal classé : il ne veut pas qu'on y touche. Sans tableau, l'app devine avec des mots-clés.
   - **Bouton « Afficher »** : Fréquence, Les Mieux Notées, Les Plus Rapides, Ordre Alphabétique.
   - **Liste de courses** : nombre de personnes par recette, lignes regroupées par rayon, partage ou fichier texte avec +1 « reproduite ».
-  - **« Param Magasin »** : importer ou exporter les rayons (CSV) et les notes (JSON), « Portage App » (sync-data + exports).
-- **Connu, pas encore corrigé** : 15 erreurs de `npm run type-check` (`RecipeCard`, `ShoppingSheet`, `RecipeView`, `shopping.utils`), donc `npm run build` échoue alors que `npm run dev` marche ; le nom de la saison est en noir (`text-black`), illisible en mode sombre ; réimporter une recette existante remet son nombre de commandes à 1 (c'est arrivé au « Chow mein : nouilles sautées aux crevettes », commandé 6 fois).
-- Vérifié le 25 décembre 2026 : `npm run dev` avec 495 recettes, galerie et fiches, import en ligne de commande avec et sans valeurs nutritionnelles. Pas testé : le bouton d'import du site, les courses par rayon, les sauvegardes.
-- **Uniquement les recettes des parents** : vérifié le 25 décembre 2026 avec les historiques des deux comptes HelloFresh. Les 480 recettes d'origine ont toutes été livrées aux parents ; les 15 autres ont été importées par papa. Le site personnel de François (`site/`, `recipes.txt`, `manual/`) a été retiré de cette branche, il reste sur `main`. Ne pas le remettre ici.
-- Les données sont dans le dépôt : `nos-fiches/public/data.json` (495 recettes) et `nos-fiches/public/img/` (photos). Rien à télécharger d'autre.
+  - **« Param Magasin »** : charger ou sauvegarder les rayons (CSV) et les notes (JSON), « Portage App » (copie des recettes + sauvegarde).
+- **Ce qui a changé après la version de papa** (relecture de François, 25 décembre 2026) :
+  - Les étoiles et « reproduite » sont dans les notes, à un seul endroit. Au premier lancement, l'app reprend toute seule les anciennes clés et les laisse en place comme copie de secours. Les anciennes sauvegardes JSON se chargent toujours.
+  - La « Fréquence » est la même sur la carte et sur la fiche. L'ordre des cartes ne bouge plus pendant qu'on appuie sur − / +.
+  - Une recherche signale les fiches rangées dans les autres saisons, avec un bouton pour les voir.
+  - Courses : « reproduite » n'augmente que si la liste a vraiment été enregistrée ou partagée. Vider la liste, retirer une recette ou effacer les rayons peut s'annuler.
+  - Les 16 recettes importées ont été relues depuis leur page : vraies quantités pour chaque nombre de personnes, allergènes, « Poivre et sel » dans le placard et non à acheter. Le « Chow mein : nouilles sautées aux crevettes » a retrouvé ses 6 commandes.
+  - Les étiquettes internes de HelloFresh (« pork-free », « season-winter »…) ne s'affichent plus.
+- **À décider avec François** : le badge « cœur » ne tient pas compte de la friture ni de la panure (les wraps aux falafels et le durum kebab avec des frites sont verts). Rien n'est changé pour l'instant.
+- Vérifié le 25 décembre 2026 dans le navigateur, avec le tableau et la sauvegarde de papa : 499 recettes, notes et étoiles, recherche, fiche, courses par rayon, partage, import (fichier et lien), ordinateur et largeur téléphone, clair et sombre. Les saisons sont les mêmes qu'avant pour les 499 recettes, et son tableau ressort identique. Pas testé : Windows.
+- **Uniquement les recettes des parents** : vérifié le 25 décembre 2026 avec les historiques des deux comptes HelloFresh. Les 480 recettes d'origine ont toutes été livrées aux parents ; les 15 autres ont été importées par papa. Le site personnel de François (`site/`, `recipes.txt`, `manual/`) a été retiré de cette branche, il reste sur `main`. Ne pas le remettre ici. **Exception choisie par François** : 4 recettes à lui, bonnes pour le cœur à un petit remplacement près, ajoutées avec 0 commande (saumon en papillote & pistou, salade de grenailles & poulet grillé, wraps aux falafels, rigatoni au pesto verde).
+- Les données sont dans le dépôt : `nos-fiches/public/data.json` (499 recettes) et `nos-fiches/public/img/` (photos). Rien à télécharger d'autre.
 
 ### Choix faits, à respecter
 

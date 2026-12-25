@@ -31,13 +31,16 @@ Notes (comment, hidden recipe, personal `stars`, `cooked` count) go through `Not
 src/
   App.vue, main.ts, main.css, i18n.ts
   state/appMachine.ts        flow: loading → ready { view: gallery | recipe.reading | recipe.cooking, sheet: closed | open }
-  engine/                    pure logic: data schema, search, quantities, shopping list, seasons, RecipeCatalog (related recipes, season per recipe)
-  core/notes/                NotesRepository contract + LocalNotesRepository
-  composables/               useAppActor, useNotes, usePreferences, useHashRoute, useToast, useGSAP
+  engine/                    pure logic: data schema, search, quantities, shopping list, aisles file, seasons, sorting, frequency stars, RecipeCatalog (related recipes)
+  core/notes/                NotesRepository contract, LocalNotesRepository, JSON backup
+  core/devServer.ts          recipe import and data copy, answered by scripts/dev-api.mjs (dev only)
+  composables/               useAppActor, useNotes, useBasket, useAisles, useGalleryPreferences, useShoppingText, useSeasonLabel, useHashRoute, useToast, useGSAP
   components/views/          GalleryView, RecipeView
+  components/gallery/        recipe card, import form
   components/recipe/         heart panel, note, ingredients, steps, related
-  components/overlays/       CookMode, ShoppingSheet
+  components/overlays/       CookMode, ShoppingSheet and its dialogs (store settings, export, missing aisle)
   components/ui/             small shared widgets
+  utils/file.utils.ts        read, save, download and share files
 ```
 
 URLs: `#r-<recipe id>` opens a recipe, so links can be shared and the back button works.
