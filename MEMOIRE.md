@@ -6,15 +6,19 @@ Ce que l'agent qui aide papa doit savoir d'une session à l'autre. À lire au d�
 
 - Pas informaticien. Sur Windows ; son Terminal est Git Bash. Son dossier du site est sur le Bureau.
 - Il a utilisé Aider et AiderDesk avec Ollama (qwen2.5 7B et qwen2.5-coder 3B). Ces modèles sont trop petits pour ce code : voir « Comment bien travailler » dans HANDOFF.md.
-- Ses mots, à garder dans le site : « Note perso », « reproduite », « Les plus réalisées », « Les mieux notées ».
+- Ses mots, à garder dans le site : « Note Perso », « Fréquence », « reproduite », « Les Mieux Notées », « Param Magasin ».
 - Il ne peut pas pousser sur GitHub. Il transmet son travail à François par fichiers de patch (voir HANDOFF.md).
 
 ## Décisions
 
+- 2026-12-25 : papa ne veut que ses recettes dans son site, pas celles de François. Le site de François a été retiré de `papamaman`. Ne jamais y ajouter une recette qui ne vient ni des livraisons des parents ni d'un import de papa.
+- 2026-12-25 : la version de papa (zip du 25 décembre) remplace celle de François sur `papamaman`. Les deux décisions du 8 novembre sur les étoiles et la saison ne sont plus valables : deux rangées d'étoiles (« Note Perso » et « Fréquence »), boutons sur les cartes, plusieurs saisons par recette.
+- 2026-12-25 : une recette importée n'a jamais un badge « cœur » vert par défaut. Elle est évaluée par `scripts/heart.mjs`, ou marquée « Pas encore évalué ».
 - 2026-11-08 : François a repris le travail d'Aider de papa sur `papamaman` (saison, note perso, « reproduite », tri, filtre saison, « Tout retirer », partage de la liste). Le dossier local de papa doit être remis d'aplomb une fois (HANDOFF.md, « Remettre le dossier de papa d'aplomb »).
 - 2026-11-08 : une seule rangée d'étoiles = note perso de papa, ou à défaut les étoiles tirées des commandes HelloFresh. « reproduite » ne change pas les étoiles, il pèse seulement dans le tri « Les plus réalisées ». Les cartes ne se modifient pas : tout se change sur la fiche (bloc du bas).
 - 2026-11-08 : la saison d'une recette est lue dans ses produits frais seulement, et « Toutes saisons » veut dire « affiche tout ».
 
 ## En cours
 
-- Remettre le dossier de papa d'aplomb : à faire à sa prochaine session.
+- Remettre le dossier de papa d'aplomb (HANDOFF.md, version de décembre) : à faire à sa prochaine session.
+- Corriger ce qui est listé dans HANDOFF.md, « Connu, pas encore corrigé ».

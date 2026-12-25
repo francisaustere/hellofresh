@@ -14,7 +14,7 @@ export const IngredientSchema = z.object({
   shipped: z.boolean(),
 });
 
-export const HeartLevelSchema = z.enum(["green", "orange", "red"]);
+export const HeartLevelSchema = z.enum(["green", "orange", "red", "unknown"]);
 
 export const SwapSchema = z.object({
   id: z.string(),

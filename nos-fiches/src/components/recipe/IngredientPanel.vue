@@ -1,7 +1,7 @@
 <template>
   <aside class="IngredientPanel min-w-0 rounded-card bg-surface p-[18px] shadow-card">
-    <div class="mb-3 flex items-center justify-between gap-2">
-      <h2 class="text-xl">{{ t("recipe.ingredients") }}</h2>
+    <div class="mb-3 flex items-center justify-between gap-3">
+      <h2 class="text-xl shrink-0">{{ t("recipe.ingredients") }}</h2>
       <ServingsPicker
         v-model="servings"
         :options="options" />
@@ -64,6 +64,8 @@ const pantry = computed(() => props.recipe.ingredients.filter((ingredient) => !i
     position: sticky;
     top: calc(var(--safe-top) + 80px);
     max-height: calc(100vh - 100px);
+    width: clamp(340px, 34vw, 430px);
+    flex-shrink: 0;
     overflow: auto;
   }
 }

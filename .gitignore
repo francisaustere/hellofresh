@@ -8,3 +8,6 @@ dist/
 .aider*
 !.aider.conf.yml
 !.aiderignore
+# Sauvegardes faites par papa depuis le site (notes personnelles)
+recettes-notes-backup-*.json
+grand-frais-mapping-*.csv

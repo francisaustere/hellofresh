@@ -1,16 +1,15 @@
-// Lit recipes.txt, récupère chaque recette sur hellofresh.fr et écrit site/data.json
+// Lit parents/recipes.txt, récupère chaque recette sur hellofresh.fr et écrit parents/raw/data.json
 // avec les images du site : photo de chaque recette, planche des étapes, planche des ingrédients.
 // Usage : node scripts/build-data.mjs [liste.txt dossier-du-site]
-// (par défaut recipes.txt et site, avec les fiches papier de manual/)
+// (par défaut parents/recipes.txt et parents/raw)
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import sharp from 'sharp'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const CACHE = path.join(ROOT, '.cache')
-const LIST = path.resolve(ROOT, process.argv[2] || 'recipes.txt')
-const SITE = path.resolve(ROOT, process.argv[3] || 'site')
-const WITH_MANUAL = !process.argv[2]
+const LIST = path.resolve(ROOT, process.argv[2] || 'parents/recipes.txt')
+const SITE = path.resolve(ROOT, process.argv[3] || 'parents/raw')
 const IMG = path.join(SITE, 'img')
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36'
 
@@ -103,7 +102,7 @@ for (const line of lines) {
     continue
   }
   // Une recette revient sous plusieurs versions (une par semaine où HelloFresh l'a proposée) :
-  // on garde la première ligne de recipes.txt pour chaque nom, et on note les URL des autres dans sources.
+  // on garde la première ligne de la liste pour chaque nom, et on note les URL des autres dans sources.
   const nameKey = r.name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\bet\b/g, '&').replace(/[^a-z0-9&]+/g, ' ').trim()
   const kept = seen.get(r.id) || seen.get(nameKey)
   if (kept) {
@@ -186,64 +185,6 @@ for (const line of lines) {
   seen.set(r.id, recipes.at(-1))
   seen.set(nameKey, recipes.at(-1))
   console.log('✓', r.name)
-}
-
-// Recettes saisies à la main (fiches papier qui ne sont plus sur hellofresh.fr) : manual/*.json,
-// avec leurs images recadrées dans les photos de manual/photos/.
-const MANUAL = path.join(ROOT, 'manual')
-const nameKey = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
-const knownIngredients = new Map()
-for (const r of recipes) for (const i of r.ingredients) if (icons.has(i.id)) knownIngredients.set(nameKey(i.name), i)
-
-async function cropImage(spec) {
-  const [left, top, width, height] = spec.crop
-  let img = sharp(path.join(MANUAL, 'photos', spec.file)).extract({ left, top, width, height })
-  if (spec.rotate) img = sharp(await img.toBuffer()).rotate(spec.rotate)
-  return img.toBuffer()
-}
-
-for (const file of WITH_MANUAL ? (await fs.readdir(MANUAL).catch(() => [])).filter(f => f.endsWith('.json')).sort() : []) {
-  const m = JSON.parse(await fs.readFile(path.join(MANUAL, file), 'utf8'))
-  if (recipes.some(r => r.id === m.id)) continue
-
-  const ingredients = m.ingredients.map(i => {
-    const known = knownIngredients.get(nameKey(i.name))
-    const id = known?.id || `manuel-${nameKey(i.name).replace(/ /g, '-')}`
-    return { id, family: id, name: i.name, shipped: i.shipped !== false, allergens: [], amount: i.amount, unit: i.unit }
-  })
-  // Les fiches donnent les quantités pour une taille de portion : on en déduit les autres
-  const yields = {}
-  for (let n = 1; n <= 4; n++) {
-    yields[n] = Object.fromEntries(ingredients.map(i => [i.id, [i.amount == null ? null : Math.round(i.amount * n / m.servings * 100) / 100, i.unit]]))
-  }
-
-  await sharp(await cropImage(m.images.hero)).resize(HERO_W).webp({ quality: 70 }).toFile(path.join(IMG, `${m.id}.webp`))
-  const stepImgs = await Promise.all(m.images.steps.map(async s => sharp(await cropImage(s)).resize(STEP_W, STEP_H, { fit: 'cover' }).toBuffer()))
-  await sharp({ create: { width: STEP_W * stepImgs.length, height: STEP_H, channels: 3, background: '#ffffff' } })
-    .composite(stepImgs.map((buf, k) => ({ input: buf, left: k * STEP_W, top: 0 })))
-    .webp({ quality: 62 })
-    .toFile(path.join(IMG, `${m.id}-steps.webp`))
-
-  recipes.push({
-    id: m.id,
-    name: m.name,
-    headline: m.headline,
-    url: null,
-    source: m.source,
-    totalTime: m.totalTime,
-    prepTime: m.prepTime,
-    difficulty: m.difficulty,
-    tags: m.tags,
-    kcal: m.kcal,
-    allergens: m.allergens,
-    utensils: m.utensils,
-    photo: true,
-    stepCount: stepImgs.length,
-    ingredients: ingredients.map(({ amount, unit, ...i }) => i),
-    yields,
-    steps: m.steps.map((s, k) => ({ items: s.items, tips: s.tips || [], sprite: k < stepImgs.length ? k : undefined })),
-  })
-  console.log('✓ (fiche papier)', m.name)
 }
 
 // Planche des icônes d'ingrédients, en grille

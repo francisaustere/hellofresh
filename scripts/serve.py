@@ -1,10 +1,10 @@
-# Sert site/ (ou le dossier donné en argument, sur le port donné) en local avec des pages en UTF-8 (l'artefact publié ajoute lui-même l'en-tête).
+# Sert site-parents/ (ou le dossier donné en argument, sur le port donné) en local avec des pages en UTF-8 (l'artefact publié ajoute lui-même l'en-tête).
 # /extension/… sert aussi le dossier de l'extension, avec CORS, pour l'injecter dans carrefour.fr pendant les tests.
 import http.server, os, sys
 
 base = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-site = os.path.join(base, sys.argv[1] if len(sys.argv) > 1 else 'site')
-port = int(sys.argv[2]) if len(sys.argv) > 2 else 8737
+site = os.path.join(base, sys.argv[1] if len(sys.argv) > 1 else 'site-parents')
+port = int(sys.argv[2]) if len(sys.argv) > 2 else 8738
 extension = os.path.join(base, 'extension')
 
 

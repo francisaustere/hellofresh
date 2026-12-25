@@ -27,4 +27,5 @@ const { t } = useI18n();
 .HeartBadge--green { background: var(--ok-soft); color: var(--ok); }
 .HeartBadge--orange { background: var(--warn-soft); color: var(--warn); }
 .HeartBadge--red { background: var(--bad-soft); color: var(--bad); }
+.HeartBadge--unknown { background: var(--chip); color: var(--muted); }
 </style>

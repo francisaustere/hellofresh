@@ -1,36 +1,32 @@
 <template>
-  <span class="OrderLine inline-flex flex-wrap items-center gap-x-2.5">
-    <span
-      class="OrderLine__Stars text-sm tracking-[1px] text-hi"
-      :aria-label="starsLabel">{{ starsText }}</span>
-    <span class="flex flex-wrap gap-x-1.5 text-[13px] text-muted">
-      <span>{{ t("orders.count", { count: recipe.orders.count }, recipe.orders.count) }}</span>
-      <template v-if="cooked">
-        <span aria-hidden="true">{{ t("common.separator") }}</span>
-        <span>{{ t("orders.cooked", { count: cooked }, cooked) }}</span>
-      </template>
-    </span>
-  </span>
+  <div class="flex items-center gap-1.5 text-xs text-muted">
+    <span class="font-semibold text-text">Fréquence:</span>
+    <div class="flex items-center gap-0.5" role="group" aria-label="Niveau d'étoiles automatique">
+      <span
+        v-for="starIndex in 5"
+        :key="starIndex"
+        class="transition-transform duration-150 inline-block text-sm"
+        :class="{
+          'text-yellow-400': starIndex <= effectiveStars,
+          'text-gray-300': starIndex > effectiveStars,
+          'scale-125 font-bold': starIndex === effectiveStars
+        }">
+        ★
+      </span>
+    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from "vue";
-import { useI18n } from "vue-i18n";
-import { useNotes } from "@/composables/useNotes";
-import { MAX_STARS, shownStars } from "@/engine/orders.utils";
-import type { Recipe } from "@/engine/recipe.schema";
 
-// Read-only summary; the stars and the counter are changed on the recipe page (NotePanel).
-const props = defineProps<{ recipe: Recipe }>();
+const props = defineProps<{ 
+  stars: number; 
+  dynamicStars?: number; 
+  count: number 
+}>();
 
-const { t } = useI18n();
-const { noteOf } = useNotes();
-
-const rating = computed(() => noteOf(props.recipe.id).rating);
-const cooked = computed(() => noteOf(props.recipe.id).cooked ?? 0);
-const stars = computed(() => shownStars(props.recipe, rating.value));
-const starsText = computed(() => t("orders.starOn").repeat(stars.value) + t("orders.starOff").repeat(MAX_STARS - stars.value));
-const starsLabel = computed(() => (rating.value
-  ? t("orders.starsPersonal", { stars: stars.value })
-  : t("orders.starsLabel", { stars: stars.value })));
+const effectiveStars = computed(() => {
+  return props.dynamicStars ?? props.stars;
+});
 </script>

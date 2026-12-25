@@ -278,9 +278,10 @@ mark { background: var(--hi-soft); color: inherit; border-radius: 3px; padding: 
 .heart.green { background: var(--ok-soft); color: var(--ok); }
 .heart.orange { background: var(--warn-soft); color: var(--warn); }
 .heart.red { background: var(--bad-soft); color: var(--bad); }
+.heart.unknown { background: var(--chip); color: var(--muted); }
 .ordered { font-size: 13px; color: var(--muted); }
 .coeur { display: grid; gap: 12px; border-radius: var(--radius); padding: 16px 18px; background: var(--surface); box-shadow: var(--shadow); border-top: 4px solid var(--c); }
-.coeur.green { --c: var(--ok); } .coeur.orange { --c: var(--warn); } .coeur.red { --c: var(--bad); }
+.coeur.green { --c: var(--ok); } .coeur.orange { --c: var(--warn); } .coeur.red { --c: var(--bad); } .coeur.unknown { --c: var(--muted); }
 .coeur h2 { font-size: 20px; }
 .coeur p { margin: 0; }
 .swaps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -466,7 +467,7 @@ function stepShot(r, k) {
 const thumb = (r, cls) => sprite(r.thumb, cls)
 
 // Note : le nombre de fois où la recette a été commandée. Cœur : badge et remplacements (voir scripts/heart.mjs).
-const HEART = { green: 'Bon pour le cœur', orange: 'À ajuster un peu', red: 'À transformer' }
+const HEART = { green: 'Bon pour le cœur', orange: 'À ajuster un peu', red: 'À transformer', unknown: 'Pas encore évalué' }
 const heartBadge = r => `<span class="heart ${r.heart.level}">${HEART[r.heart.level]}</span>`
 const ordered = r => `${r.orders.count} fois`
 function orderLine(r) {
@@ -531,7 +532,7 @@ function renderGallery() {
   const SPECIAL = {
     __fav: r => r.orders.stars >= 4,
     __heart: r => r.heart.level === 'green',
-    __adjust: r => r.heart.level !== 'green',
+    __adjust: r => r.heart.level === 'orange' || r.heart.level === 'red',
   }
   const tagOk = r => !state.tag || (SPECIAL[state.tag] ? SPECIAL[state.tag](r) : r.tags.includes(state.tag))
   // Les fiches arrivent déjà triées : les plus commandées d'abord, puis les plus récentes.
@@ -543,6 +544,7 @@ function renderGallery() {
   const tags = Object.entries(tagCount).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([t]) => t)
   const nFav = visible.filter(SPECIAL.__fav).length
   const nHeart = visible.filter(SPECIAL.__heart).length
+  const nAdjust = visible.filter(SPECIAL.__adjust).length
   const chip = (tag, label) => `<button class="chip" data-tag="${esc(tag)}" aria-pressed="${state.tag === tag}">${label}</button>`
 
   $('#app').innerHTML = `
@@ -553,7 +555,7 @@ function renderGallery() {
         <button class="chip" data-tag="" aria-pressed="${!state.tag}">Toutes</button>
         ${chip('__fav', `Les préférées (${nFav})`)}
         ${chip('__heart', `Bon pour le cœur (${nHeart})`)}
-        ${chip('__adjust', `À ajuster (${visible.length - nHeart})`)}
+        ${chip('__adjust', `À ajuster (${nAdjust})`)}
         ${tags.map(t => chip(t, esc(t))).join('')}
       </div>
       <div class="count">${list.length} recette${list.length > 1 ? 's' : ''}${words.length ? ` pour « ${esc(state.q.trim())} »` : ''}</div>

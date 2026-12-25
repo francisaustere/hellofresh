@@ -52,4 +52,5 @@ function capitalize(text: string): string {
 .HeartPanel--green { --level-colour: var(--ok); }
 .HeartPanel--orange { --level-colour: var(--warn); }
 .HeartPanel--red { --level-colour: var(--bad); }
+.HeartPanel--unknown { --level-colour: var(--muted); }
 </style>

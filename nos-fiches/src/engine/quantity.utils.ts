@@ -5,7 +5,7 @@ export const TO_TASTE_UNIT = "selon le goût";
 const PIECE_UNIT = "pièce(s)";
 
 export const DEFAULT_SERVINGS = 2;
-export const MAX_SERVINGS = 4;
+export const MAX_SERVINGS = 6;
 
 const ROUND_ABOVE = 20;
 const FRACTION_TOLERANCE = 0.04;
@@ -36,7 +36,7 @@ export function formatQuantity(amount: number | null, unit: string): string {
   return [formatAmount(amount), formatUnit(unit, amount)].filter(Boolean).join(" ");
 }
 
-/** Servings this recipe has amounts for, up to four people. */
+/** Servings this recipe has amounts for, up to six people. */
 export function servingOptions(recipe: Recipe): number[] {
   return Object.keys(recipe.yields)
     .map(Number)

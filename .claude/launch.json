@@ -2,14 +2,6 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "site",
-      "runtimeExecutable": "python3",
-      "runtimeArgs": [
-        "scripts/serve.py"
-      ],
-      "port": 8737
-    },
-    {
       "name": "site-parents",
       "runtimeExecutable": "python3",
       "runtimeArgs": [
