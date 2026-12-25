@@ -32,7 +32,7 @@ In `../en-ligne/` (Cloudflare Worker and D1), deployed on 2026-12-25. Only Fran√
 - **Spaces.** Every row belongs to a space, and an account opens one space. Accounts with the same space share everything in it.
 - **Several devices.** The app asks every 10 seconds whether the version of its space changed.
 
-The recipe import and "Portage App" write files in the project: they stay on the computer.
+On the computer, the recipe import and "Portage App" write files in the project. Online, imported recipes go to the `recipes` table, one set per space, and are added to `data.json` when the app starts (`src/core/onlineRecipes.ts`). Both imports read the page with `scripts/imported-recipe.mjs`.
 
 ## Constraints to keep
 

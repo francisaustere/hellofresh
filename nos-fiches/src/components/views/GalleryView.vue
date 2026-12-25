@@ -5,7 +5,7 @@
         <h1 class="text-[clamp(28px,4vw,40px)] leading-tight font-extrabold">
           {{ t("gallery.title", { count: visible.length }) }}
         </h1>
-        <ImportForm v-if="hasProjectTools" />
+        <ImportForm v-if="hasProjectTools || account" />
       </div>
       <p class="max-w-[62ch] text-muted">{{ t("gallery.intro") }}</p>
 
@@ -121,6 +121,7 @@ import { useAisles } from "@/composables/useAisles";
 import { useAppActor, useCatalog } from "@/composables/useAppActor";
 import { useGalleryPreferences } from "@/composables/useGalleryPreferences";
 import { useNotes } from "@/composables/useNotes";
+import { useAccount } from "@/composables/useSavedData";
 import { hasProjectTools } from "@/core/projectTools";
 import type { Recipe } from "@/engine/recipe.schema";
 import { matchRecipe } from "@/engine/search.utils";
@@ -138,6 +139,7 @@ const HEART_FILTERS: Record<string, (recipe: Recipe) => boolean> = {
 };
 
 const { t } = useI18n();
+const account = useAccount();
 const app = useAppActor();
 const catalog = useCatalog();
 const { notes, isHidden, saveNote } = useNotes();

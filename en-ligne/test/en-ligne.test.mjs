@@ -10,6 +10,8 @@ const SITE = 'https://fiches.test'
 const PAPA = 'papa@example.com'
 const MAMAN = 'maman@example.com'
 const AUTRE = 'autre@example.com'
+const RECIPE_PAGE = 'https://www.hellofresh.fr/recipes/soupe-1'
+const PAGE_TEXT = '<script>recette</script>'
 
 let miniflare
 let db
@@ -30,6 +32,10 @@ before(async () => {
     d1Databases: ['DB'],
     bindings: { GOOGLE_CLIENT_ID: 'client-id', GOOGLE_CLIENT_SECRET: 'client-secret' },
     outboundService: async (request) => {
+      if (request.url === RECIPE_PAGE) return new Response(PAGE_TEXT, { headers: { 'Content-Type': 'text/html' } })
+      if (request.url.endsWith('/recipes/disparue')) return new Response('', { status: 404 })
+      if (request.url.endsWith('/recipes/ailleurs')) return new Response(null, { status: 302, headers: { Location: 'https://evil.test/recipes/x' } })
+      if (request.url.startsWith('https://evil.test')) return new Response('piège')
       assert.equal(request.url, 'https://oauth2.googleapis.com/token')
       asked = new URLSearchParams(await request.text())
       return Response.json({ id_token: `x.${encode(identity)}.x` })
@@ -43,7 +49,7 @@ before(async () => {
 after(() => miniflare.dispose())
 
 beforeEach(async () => {
-  for (const table of ['settings', 'sessions', 'links', 'accounts', 'spaces']) await db.prepare(`DELETE FROM ${table}`).run()
+  for (const table of ['recipes', 'settings', 'sessions', 'links', 'accounts', 'spaces']) await db.prepare(`DELETE FROM ${table}`).run()
   await db.prepare("INSERT INTO spaces (id) VALUES ('parents'), ('autre')").run()
   await db.prepare('INSERT INTO accounts (email, space_id) VALUES (?, ?), (?, ?), (?, ?)').bind(PAPA, 'parents', MAMAN, 'parents', AUTRE, 'autre').run()
 })
@@ -263,4 +269,41 @@ test('se déconnecter ferme la session, retirer un compte aussi', async () => {
   assert.equal((await post('/api/load-data', {}, papa.cookie)).status, 401)
   await db.prepare('DELETE FROM accounts WHERE email = ?').bind(MAMAN).run()
   assert.equal((await post('/api/load-data', {}, maman.cookie)).status, 401)
+})
+
+test("une recette importée se voit dans tout l'espace, et pas dans l'autre", async () => {
+  const papa = (await signIn(PAPA)).cookie
+  const autre = (await signIn(AUTRE)).cookie
+  assert.equal((await post('/api/save-recipe', { recipe: { id: 'soupe-1', name: 'Soupe' }, space: 'parents' }, papa)).status, 200)
+  assert.equal((await post('/api/save-recipe', { recipe: { id: 'soupe-1', name: "Soupe à l'oignon" } }, papa)).status, 200)
+
+  const maman = (await signIn(MAMAN)).cookie
+  assert.deepEqual((await post('/api/load-recipes', {}, maman)).recipes, [{ id: 'soupe-1', name: "Soupe à l'oignon" }])
+  assert.deepEqual((await post('/api/load-recipes', {}, autre)).recipes, [])
+  // Une page restée ouverte sur l'autre espace n'enregistre rien ici
+  assert.equal((await post('/api/save-recipe', { recipe: { id: 'x' }, space: 'parents' }, autre)).status, 401)
+  for (const recipe of [undefined, null, 'x', {}, { id: 'a/b' }, { id: 'long', name: 'x'.repeat(100_001) }]) {
+    assert.equal((await post('/api/save-recipe', { recipe }, papa)).status, 400)
+  }
+  for (const route of ['load-recipes', 'save-recipe', 'read-recipe-page']) assert.equal((await post(`/api/${route}`, { url: RECIPE_PAGE })).status, 401)
+})
+
+test('le site ne va chercher que des pages de recettes HelloFresh', async () => {
+  const { cookie } = await signIn(PAPA)
+  const read = (url) => fetchSite('/api/read-recipe-page', {
+    method: 'POST', headers: { 'Origin': SITE, 'Content-Type': 'application/json', 'Cookie': cookie }, body: JSON.stringify({ url }),
+  })
+  const page = await read(RECIPE_PAGE)
+  assert.equal(await page.text(), PAGE_TEXT)
+  // Jamais comme une page de notre site
+  assert.match(page.headers.get('Content-Type'), /^text\/plain/)
+
+  const refused = [undefined, 'soupe', 'http://www.hellofresh.fr/recipes/x', 'https://www.hellofresh.fr/menus/x', 'https://evil.test/recipes/x',
+    'https://www.hellofresh.fr.evil.test/recipes/x', 'https://www.hellofresh.fr:8443/recipes/x', 'https://www.hellofresh.fr/recipes/ailleurs']
+  for (const url of refused) {
+    const response = await read(url)
+    assert.equal(response.status, 400, String(url))
+    await response.text()
+  }
+  assert.match((await (await read('https://www.hellofresh.fr/recipes/disparue')).json()).error, /n'a plus/)
 })

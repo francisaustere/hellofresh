@@ -37,6 +37,7 @@ src/
   core/server.ts             requests to the program behind the app (scripts/local-api.mjs, or ../en-ligne/ online)
   core/account.ts            sign-in and sign-out, online only
   core/projectTools.ts       recipe import and data copy (`npm run dev` only)
+  core/onlineRecipes.ts      recipe import online, one set of recipes per space
   composables/               useAppActor, useSavedData, useNotes, useBasket, useAisles, useGalleryPreferences, useShoppingText, useSeasonLabel, useHashRoute, useToast, useGSAP
   components/views/          GalleryView, RecipeView, SignInView (online only)
   components/gallery/        recipe card, import form

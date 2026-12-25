@@ -1,8 +1,9 @@
-// The online version of nos-fiches/scripts/local-api.mjs: same two data routes, plus the sign-in.
+// The online version of nos-fiches/scripts/local-api.mjs: same data routes, plus the sign-in and the recipes of each space.
 import type { Env } from "./env";
 import { finishSignIn, startSignIn } from "./google";
 import { answer, RequestError } from "./http.utils";
 import { choosePassword, createAccount, signInWithPassword } from "./password";
+import { fetchRecipePage, loadRecipes, saveRecipe } from "./recipes";
 import { loadData, readBody, saveData } from "./savedData";
 import { closeSession, readSession } from "./session";
 
@@ -44,6 +45,13 @@ async function route(request: Request, url: URL, env: Env): Promise<Response> {
       return answer({ ok: true, account: { email, space: spaceId }, ...await loadData(env, spaceId, body.version) }, 200, headers);
     case "/api/save-data":
       await saveData(env, spaceId, body);
+      return answer({ ok: true }, 200, headers);
+    case "/api/load-recipes":
+      return loadRecipes(env, spaceId, headers);
+    case "/api/read-recipe-page":
+      return fetchRecipePage(body, headers);
+    case "/api/save-recipe":
+      await saveRecipe(env, spaceId, body);
       return answer({ ok: true }, 200, headers);
     default:
       throw new RequestError("adresse inconnue.", 404);

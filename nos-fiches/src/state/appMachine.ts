@@ -1,8 +1,9 @@
 import { assign, fromPromise, setup } from "xstate";
-import { loadSavedData } from "@/composables/useSavedData";
+import { loadSavedData, useAccount } from "@/composables/useSavedData";
+import { loadOnlineRecipes } from "@/core/onlineRecipes";
 import { SignInNeededError } from "@/core/server";
 import RecipeCatalog from "@/engine/RecipeCatalog";
-import { RecipeDataSchema } from "@/engine/recipe.schema";
+import { RecipeDataSchema, type RecipeData } from "@/engine/recipe.schema";
 
 export type AppContext = {
   catalog: RecipeCatalog | null,
@@ -25,17 +26,21 @@ export type AppEvent =
 
 const DATA_URL = `${import.meta.env.BASE_URL}data.json`;
 
-async function loadCatalog(): Promise<RecipeCatalog> {
+async function loadRecipeData(): Promise<RecipeData> {
   const response = await fetch(DATA_URL);
   if (!response.ok) throw new Error(`[appMachine] ${DATA_URL} answered ${response.status}`);
-  const parsed = RecipeDataSchema.parse(await response.json());
-  return new RecipeCatalog(parsed);
+  return RecipeDataSchema.parse(await response.json());
 }
 
 /** Nothing shows before the parents' saved data is there: an empty app would look like lost notes. */
 async function loadApp(): Promise<RecipeCatalog> {
-  const [catalog] = await Promise.all([loadCatalog(), loadSavedData()]);
-  return catalog;
+  const [{ recipes, icons }] = await Promise.all([loadRecipeData(), loadSavedData()]);
+  const account = useAccount().value;
+  if (!account) return new RecipeCatalog({ recipes, icons });
+  // A recipe imported online may have joined the common ones since
+  const common = new Set(recipes.map(({ id }) => id));
+  const imported = (await loadOnlineRecipes(account)).filter(({ id }) => !common.has(id));
+  return new RecipeCatalog({ recipes: [...recipes, ...imported], icons });
 }
 
 /**

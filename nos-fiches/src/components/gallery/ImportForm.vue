@@ -8,8 +8,8 @@
         type="text"
         required
         class="ImportForm__Field min-w-[260px] flex-1 rounded-full border-[1.5px] border-line bg-surface px-3.5 py-2 text-base"
-        :aria-label="t('import.label')"
-        :placeholder="t('import.placeholder')"
+        :aria-label="account ? t('import.labelOnline') : t('import.label')"
+        :placeholder="account ? t('import.labelOnline') : t('import.placeholder')"
         :disabled="isRunning">
       <button
         type="submit"
@@ -27,11 +27,16 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
+import { useCatalog } from "@/composables/useAppActor";
+import { useAccount } from "@/composables/useSavedData";
+import { importOnlineRecipe } from "@/core/onlineRecipes";
 import { importRecipe } from "@/core/projectTools";
 
 const RELOAD_DELAY_MS = 1200;
 
 const { t } = useI18n();
+const account = useAccount();
+const catalog = useCatalog();
 
 const source = ref("");
 const message = ref("");
@@ -43,9 +48,15 @@ async function submit(): Promise<void> {
   hasFailed.value = false;
   message.value = "";
   try {
-    message.value = t("import.done", { name: await importRecipe(source.value) });
-    // The recipes are read once at startup
-    setTimeout(() => location.reload(), RELOAD_DELAY_MS);
+    const { id, name } = account.value
+      ? await importOnlineRecipe(source.value, catalog.value, account.value)
+      : await importRecipe(source.value);
+    message.value = t("import.done", { name });
+    // The recipes are read once at startup. The page then opens on the new one.
+    setTimeout(() => {
+      history.replaceState(null, "", `#r-${id}`);
+      location.reload();
+    }, RELOAD_DELAY_MS);
   } catch (error) {
     console.error("[ImportForm] import failed", error);
     hasFailed.value = true;

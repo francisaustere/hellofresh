@@ -102,7 +102,9 @@ Ensuite, n'utiliser que le site en ligne : l'app de son ordinateur garde sa prop
 | Essayer sur cet ordinateur | `npm run dev`, puis `npm run compte -- … --local` |
 | Lancer les tests | `npm run check` |
 
-L'import de recettes et « Portage App » n'existent que sur l'ordinateur : ils modifient les fichiers du projet. Importer là, puis `npm run deploy`.
+**Importer une recette** marche aussi en ligne, avec un lien HelloFresh. La recette est rangée dans la base (table `recipes`), pour l'espace de la personne seulement ; sa photo reste chez HelloFresh. Le programme ne fait qu'aller chercher la page : c'est le navigateur qui la lit, car l'offre gratuite laisse trop peu de temps de calcul.
+
+Une recette importée sur l'ordinateur, elle, va dans les fichiers du projet : elle n'apparaît en ligne qu'après `npm run deploy`, et pour tous les espaces. « Portage App » n'existe que sur l'ordinateur.
 
 Cloudflare garde l'historique de la base pendant 7 jours : `npx wrangler d1 time-travel info nos-fiches`.
 
