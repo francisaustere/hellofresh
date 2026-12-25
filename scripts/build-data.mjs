@@ -5,6 +5,7 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import sharp from 'sharp'
+import { readPage, readRecipe } from './hellofresh.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const CACHE = path.join(ROOT, '.cache')
@@ -34,40 +35,6 @@ async function cached(key, url, binary = false) {
   return data
 }
 
-function decode(s) {
-  return s
-    .replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ')
-    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n))
-}
-
-function stripTags(s) {
-  return decode(s.replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim()
-}
-
-// Une étape HelloFresh est une liste <li> suivie parfois d'un <p> de conseil.
-function parseStep(html) {
-  const items = [...html.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(m => stripTags(m[1])).filter(Boolean)
-  const paragraphs = [...html.matchAll(/<p>([\s\S]*?)<\/p>/g)].map(m => stripTags(m[1])).filter(Boolean)
-  if (!items.length && !paragraphs.length) {
-    const text = stripTags(html)
-    return { items: text ? [text] : [], tips: [] }
-  }
-  return { items, tips: paragraphs }
-}
-
-function minutes(iso) {
-  const m = /PT(?:(\d+)H)?(?:(\d+)M)?/.exec(iso || '')
-  return m ? (+m[1] || 0) * 60 + (+m[2] || 0) : null
-}
-
-// Étiquettes du site HelloFresh : on fusionne les doublons et on retire les étiquettes internes.
-const TAG_RENAME = { 'Rapido': 'Rapide', 'Oven-free': 'Sans four', 'Famille': 'Familial' }
-const TAG_DROP = new Set(['SEO'])
-function cleanTags(tags) {
-  return [...new Set(tags.map(t => TAG_RENAME[t] || t).filter(t => !TAG_DROP.has(t)))]
-}
-
 function slugFromUrl(url) {
   return url.split('/recipes/')[1].replace(/[^a-z0-9-]/gi, '')
 }
@@ -79,9 +46,6 @@ const lines = (await fs.readFile(LIST, 'utf8'))
 const recipes = []
 const seen = new Map() // id ou nom → recette gardée
 const icons = new Map() // ingredient id -> imagePath
-
-// Valeurs par portion du site HelloFresh
-const NUTRIENTS = { 'Sel': 'salt', 'Matières grasses': 'fat', 'dont acides gras saturés': 'satFat', 'dont sucres': 'sugar', 'Fibres alimentaires': 'fiber', 'Protéines': 'protein' }
 
 for (const line of lines) {
   let url, html
@@ -95,8 +59,7 @@ for (const line of lines) {
     }
   }
   if (!html) continue
-  const json = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/)
-  const r = json && JSON.parse(json[1]).props?.pageProps?.ssrPayload?.recipe
+  const r = readPage(html)
   if (!r) {
     console.warn('✗ pas de données', url)
     continue
@@ -111,26 +74,11 @@ for (const line of lines) {
     continue
   }
 
-  const ingredients = r.ingredients.map(i => {
-    if (i.imagePath) icons.set(i.id, i.imagePath)
-    return {
-      id: i.id,
-      family: i.familyId || i.id,
-      name: i.name.trim(),
-      shipped: i.shipped !== false,
-      allergens: (i.allergens || []).map(a => a.name || a).filter(Boolean),
-    }
-  })
+  for (const i of r.ingredients) if (i.imagePath) icons.set(i.id, i.imagePath)
 
-  const yields = {}
-  for (const y of r.yields || []) {
-    yields[y.yields] = Object.fromEntries(y.ingredients.map(i => [i.id, [i.amount, i.unit]]))
-  }
-
-  const steps = (r.steps || []).sort((a, b) => a.index - b.index).map(s => ({
-    ...parseStep(s.instructionsMarkdown || s.instructions || ''),
-    image: s.images?.[0]?.path || null,
-  }))
+  const { url: websiteUrl, ...recipe } = readRecipe(r)
+  const { steps } = recipe
+  const stepPhotos = [...(r.steps || [])].sort((a, b) => a.index - b.index).map(s => s.images?.[0]?.path || null)
 
   // Photo principale
   let hasPhoto = false
@@ -144,16 +92,15 @@ for (const line of lines) {
 
   // Planche des étapes, une image à côté de l'autre
   const stepImgs = []
-  for (const [i, s] of steps.entries()) {
-    if (!s.image) continue
+  for (const [i, photo] of stepPhotos.entries()) {
+    if (!photo) continue
     try {
-      const buf = await cached(`${r.id}-step${i}.jpg`, `https://media.hellofresh.com/w_750,q_auto,f_auto,c_limit,fl_lossy/hellofresh_s3${s.image}`, true)
+      const buf = await cached(`${r.id}-step${i}.jpg`, `https://media.hellofresh.com/w_750,q_auto,f_auto,c_limit,fl_lossy/hellofresh_s3${photo}`, true)
       stepImgs.push({ i, buf: await sharp(buf).resize(STEP_W, STEP_H, { fit: 'cover' }).toBuffer() })
     } catch (e) {
       console.warn('  étape sans image', i + 1, e.message)
     }
   }
-  steps.forEach(s => { delete s.image })
   if (stepImgs.length) {
     await sharp({ create: { width: STEP_W * stepImgs.length, height: STEP_H, channels: 3, background: '#ffffff' } })
       .composite(stepImgs.map((s, k) => ({ input: s.buf, left: k * STEP_W, top: 0 })))
@@ -163,24 +110,11 @@ for (const line of lines) {
   }
 
   recipes.push({
-    id: r.id,
-    name: r.name.trim(),
-    headline: (r.headline || '').trim(),
-    url: r.websiteUrl || url,
+    ...recipe,
+    url: websiteUrl || url,
     sources: line.split(/\s+/),
-    totalTime: minutes(r.totalTime),
-    prepTime: minutes(r.prepTime),
-    difficulty: r.difficulty,
-    tags: cleanTags((r.tags || []).map(t => t.name).filter(Boolean)),
-    kcal: Math.round(r.nutrition?.find(n => n.type === 'energy' || /kcal/i.test(n.unit || ''))?.amount || 0) || null,
-    nutrition: Object.fromEntries((r.nutrition || []).filter(n => NUTRIENTS[n.name]).map(n => [NUTRIENTS[n.name], n.amount])),
-    allergens: (r.allergens || []).map(a => a.name).filter(Boolean),
-    utensils: (r.utensils || []).map(u => u.name).filter(Boolean),
     photo: hasPhoto,
     stepCount: stepImgs.length,
-    ingredients,
-    yields,
-    steps,
   })
   seen.set(r.id, recipes.at(-1))
   seen.set(nameKey, recipes.at(-1))
